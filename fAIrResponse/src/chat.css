@@ -1,0 +1,65 @@
+body.chat{display:flex;flex-direction:column;height:100vh;background:var(--paper);font-size:15px}
+body.chat.tab{max-width:980px;margin:0 auto;padding:32px 16px 16px;background:none;gap:20px}
+html:has(.tab){background:var(--page)}
+.chat.tab #log{border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:var(--paper)}
+.chat.tab form{margin-top:-20px;border:1px solid var(--line);border-radius:0 0 14px 14px;background:var(--paper)}
+@media (max-width:520px),(max-height:620px){body.chat.tab{padding:14px 12px 12px;gap:10px}.chat.tab form{margin-top:-10px}}
+/* Menü in der Symbolleiste */
+body.chat.popup{width:400px;min-width:100%;height:auto;overflow:hidden;font-size:14px}
+/* Wunschhöhe am Dokument, tatsächliche Höhe am Menü: So bleibt auf kleinen Bildschirmen alles sichtbar. */
+html:has(.popup){overflow:hidden}
+html:has(.popup #form:not([hidden])){height:540px}
+body.chat.popup:has(#form:not([hidden])){height:100vh}
+.chat.popup #pages{padding:0 6px;flex:none}
+.chat.popup #pages button:not(.icon){min-height:42px;padding:0 12px}
+.chat.popup #pages .icon{margin:5px 0;padding:0;border:0;justify-content:center}
+.chat.popup .icon svg{flex:none}
+.chat.popup #pages span{flex:1}
+.chat.popup #log{padding:12px}
+.chat.popup small{font-size:12px}
+.chat.popup form{padding:8px 12px 10px;gap:6px}
+.chat.popup .line{gap:4px;flex-wrap:nowrap}
+.chat.popup select,.chat.popup .line .main,.chat.popup #ask input{height:36px;min-height:36px;padding-block:0;font-size:14px}
+.chat.popup .line .main{padding:0 12px}
+.chat.popup .icon{min-height:32px;height:32px;width:32px;font-size:16px;flex:none;border-radius:8px}
+.chat.popup .icon:hover{background:var(--field);color:var(--ink)}
+.chat.popup .icon svg{display:block;width:18px;height:18px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pick{border:0;border-radius:0;background:none;display:flex;flex-direction:column;gap:8px;padding:12px}
+#pick[hidden],#pick [hidden],.popup>[hidden]{display:none}
+#heading{font-weight:650;font-size:15px}
+#hint{margin-top:-6px;font-size:13px}
+#hint.error{color:var(--bad)}
+#pick ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto}
+#pick li{display:flex;align-items:center;gap:8px;background:var(--field);border-radius:8px;padding:2px 2px 2px 8px}
+#pick li i{flex:none;min-width:20px;height:20px;border-radius:10px;background:var(--mark);color:var(--on-mark);font-style:normal;font-weight:650;font-size:12px;line-height:20px;text-align:center}
+#pick li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#answer{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);border-radius:8px;padding:10px;max-height:240px;overflow:auto}
+#ask input{flex:1;min-width:0;width:auto}
+#ask button:only-child{flex:1}
+#pick-model{flex:1;min-width:0;width:auto}
+#icons{display:flex;margin-left:auto}
+.chat .icon{min-height:36px;width:36px;padding:0;border:0;font-size:17px;color:var(--soft)}
+#log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--mark);color:var(--on-mark)}
+.msg.assistant{align-self:flex-start;background:var(--field)}
+.msg.error{align-self:stretch;max-width:none;color:var(--bad);border:1px solid var(--line)}
+.meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);margin-top:-4px}
+.meta button{min-height:28px;padding:0 8px;font-size:13px}
+.empty{margin:auto;text-align:center;color:var(--soft);max-width:300px}
+.chat form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 14px 12px;border-top:1px solid var(--line)}
+.chat form textarea{resize:none;max-height:140px}
+.chat form .line{flex-wrap:nowrap}
+.chat form select{flex:1;min-width:0;width:auto}
+/* Smartphones und Tablets: Der Browser gibt die Fläche vor, Bedienelemente werden größer. */
+@media (pointer:coarse){
+  body.chat{height:100dvh;font-size:16px}
+  body.chat.popup{width:100%;min-width:320px;min-height:min(480px,100dvh);height:auto}
+  html:has(.popup #form:not([hidden])){height:100%;min-height:480px}
+  body.chat.popup:has(#form:not([hidden])){height:100dvh;min-height:480px}
+  .chat .icon,.chat.popup .icon{min-height:44px;height:44px;width:44px;font-size:19px}
+  .chat.popup select,.chat.popup .line .main,.chat.popup #ask input{height:44px;min-height:44px;font-size:16px}
+  .meta button{min-height:40px;font-size:14px}
+  .chat form{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media (max-height:420px){.chat form small,.empty{display:none}}

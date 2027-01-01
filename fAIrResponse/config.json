@@ -7,5 +7,7 @@
     "email": "info@fair-chat.de"
   },
   "sponsorenlink": "https://github.com/sponsors/abkoch",
-  "quellcode": "https://github.com/abkoch/fAIrResponse"
+  "quellcode": "https://github.com/abkoch/fAIrResponse",
+  "chromeStore": "https://chromewebstore.google.com/detail/pbdnigkjemoicocmdbpkcopbmjnilmph",
+  "firefoxStore": ""
 }

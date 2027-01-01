@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
-VERSION = "1.0.0"  # bleibt bis zum ersten Release so
+VERSION = "1.0.1"  # vor jeder Veröffentlichung erhöhen
 
 # ---------- Angaben aus config.json prüfen und als Platzhalter {{…}} bereitstellen ----------
 def stop(text):
@@ -17,6 +17,7 @@ try:
     author = {k: config["autor"].get(k, "").strip() for k in ("name", "anschrift", "email")}
     donate = config.get("sponsorenlink", "").strip()
     source = config.get("quellcode", "").strip().rstrip("/")
+    chrome_store, firefox_store = (config.get(k, "").strip() for k in ("chromeStore", "firefoxStore"))
 except json.JSONDecodeError as e:
     stop(f"Zeile {e.lineno} ist kein gültiges JSON (Komma oder Anführungszeichen?).")
 except (KeyError, AttributeError) as e:
@@ -31,7 +32,7 @@ if re.search(r"\*/|--|[{}\n]", author["name"]):
     stop("autor.name darf keine Zeilenumbrüche, geschweiften Klammern, -- oder */ enthalten.")
 if author["email"] and not re.fullmatch(r"[^\s@<>\"']+@[^\s@<>\"']+", author["email"]):
     stop("autor.email ist keine E-Mail-Adresse.")
-for key, url in (("sponsorenlink", donate), ("quellcode", source)):
+for key, url in (("sponsorenlink", donate), ("quellcode", source), ("chromeStore", chrome_store), ("firefoxStore", firefox_store)):
     if url and not re.fullmatch(r"https://[^\s\"'<>\\{}]+", url):
         stop(f"{key} muss mit https:// beginnen oder leer sein.")
 
@@ -47,6 +48,15 @@ VALUES = {
     "sourceNotice": f"\nSource code: {source}" if source else "",
     "sourceDe": f'\n    <p>Quellcode und Fehlermeldungen: <a href="{H.escape(source)}">{H.escape(source)}</a>. Meldungen dort sind öffentlich. Trage keine persönlichen Daten und keine API-Schlüssel ein.</p>' if source else "",
     "sourceEn": f'\n    <p>Source code and bug reports: <a href="{H.escape(source)}">{H.escape(source)}</a>. Reports there are public. Do not include personal data or API keys.</p>' if source else "",
+    # Store-Links: Solange ein Feld leer ist, steht dort nur der Weg über das Paket.
+    "chromeEn": f"**[Install from the Chrome Web Store]({chrome_store})**<br>Or by hand: unzip" if chrome_store else "Unzip",
+    "chromeDe": f"**[Im Chrome Web Store installieren]({chrome_store})**<br>Oder von Hand: " if chrome_store else "",
+    "firefoxEn": f"**[Install from Firefox Add-ons]({firefox_store})**<br>Or for a quick test" if firefox_store else "To try it out",
+    "firefoxDe": f"**[Bei Firefox Add-ons installieren]({firefox_store})**<br>Oder kurz ausprobieren" if firefox_store else "Zum Ausprobieren",
+    "firefoxSignedEn": "" if firefox_store else " Permanent installation requires a version signed by Mozilla.",
+    "firefoxSignedDe": "" if firefox_store else " Dauerhaft geht es nur mit einer von Mozilla signierten Fassung.",
+    "chromeGuide": f"Am einfachsten im [Chrome Web Store]({chrome_store}) auf **Hinzufügen** klicken. Updates kommen dann von selbst.\n\nOder von Hand:\n" if chrome_store else "",
+    "firefoxGuide": f"- **Am einfachsten:** bei [Firefox Add-ons]({firefox_store}) installieren. Updates kommen dann von selbst.\n" if firefox_store else "",
     "contactMd": "<br>".join(H.escape(v).replace("\n", "<br>") for v in author.values() if v),
     "sponsorEn": f"\n\n[Support the project]({donate}) (voluntary, all features stay free)" if donate else "",
     "sponsorDe": f"\n\n[Projekt unterstützen]({donate}) (freiwillig, alle Funktionen bleiben kostenlos)" if donate else "",
@@ -62,7 +72,7 @@ base = {
     "description": "__MSG_description__",
     "default_locale": "en",
     "icons": {str(n): f"icons/{n}.png" for n in (16, 32, 48, 128)},
-    "action": {"default_popup": "chat.html", "default_title": NAME,
+    "action": {"default_title": NAME, "default_popup": "popup.html",
                "default_icon": {"16": "icons/16.png", "32": "icons/32.png"}},
     "options_ui": {"page": "options.html", "open_in_tab": True},
     "permissions": ["activeTab", "contextMenus", "scripting", "storage"],

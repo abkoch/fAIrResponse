@@ -1,6 +1,7 @@
 import { api, loadSettings, saveSettings, allProviders, refreshModels, modelsOf, autoCandidates, refOf, isReady, hostPattern, generate, hasConsent, isPrivate, suggestions, mayTrain, policyOf, CONSENT_VERSION } from "./core.js";
 import { translator, LANGS } from "./i18n.js";
 import { DEFAULT_SOURCES, loadSources, sourceHostPattern } from "./sources.js";
+import { buildPages } from "./nav.js";
 import { openFlow } from "./flow.js";
 import { DONATE_URL, SOURCE_URL } from "./config.js";
 
@@ -22,6 +23,8 @@ let t = translator(s.uiLanguage);
 
 function translatePage() {
   t = translator(s.uiLanguage);
+  buildPages(t, "options");
+  $("notice-close").setAttribute("aria-label", t("close"));
   document.documentElement.lang = t.lang;
   document.title = `{{name}} – ${t("settings")}`;
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
@@ -38,9 +41,15 @@ function translatePage() {
   $("signatureText").value = s.signatureText || t("signDefault");
 }
 
-function status(text, bad = false) {
+let noticeTimer = 0;
+const hideNotice = () => $("notice").classList.remove("show");
+$("notice-close").addEventListener("click", hideNotice);
+function status(text, bad = false, stay = false) {
   $("status").textContent = text;
   $("status").classList.toggle("bad", bad);
+  $("notice").classList.toggle("show", Boolean(text));
+  clearTimeout(noticeTimer);
+  if (!bad && !stay) noticeTimer = setTimeout(hideNotice, 6000); // Fehler bleiben bis zum Schließen
 }
 
 async function save(patch, message = t("saved")) {
@@ -236,10 +245,11 @@ const day = v => new Date(v).toLocaleDateString(t.lang, { day: "numeric", month:
 function modelRow(p, m) {
   const ref = refOf(p.id, m.id);
   const fav = s.favorites.includes(ref);
+  const ready = isReady(p, s);
   const details = [m.id, m.context && t("context", { n: Math.round(m.context / 1000).toLocaleString(t.lang) }), m.expires && t("until", { date: day(m.expires) })].filter(Boolean).join(" · ");
   return h("div", { class: "model" },
     h("label", {},
-      h("input", { type: "radio", name: "model", value: ref, checked: s.defaultModel === ref }),
+      h("input", { type: "radio", name: "model", value: ref, checked: s.defaultModel === ref, disabled: !ready && s.defaultModel !== ref }),
       h("span", { class: "info" }, h("b", {}, m.name), h("small", {}, details))),
     h("span", { class: "side" }, h("span", { class: "tags" }, ...[
       policyOf(p, s).trains === false && !p.proxy && "noTrain", (m.zdr || isPrivate(p, m, s)) && "zdrTag", p.proxy && "proxyTag", mayTrain(p, m) && "trains"
@@ -248,7 +258,7 @@ function modelRow(p, m) {
       ...(isReady(p, s) ? [h("button", { class: "flow", onclick: e => busy(e.target, () => test(p, ref)) }, t("test"))] : []),
       h("button", { class: "flow", "aria-label": `${t("remove")}: ${m.name}`, onclick: () => removeOwn(p, m) }, t("remove"))] : []),
     h("button", { class: "flow", "aria-label": t("flowOf", { m: m.name }), onclick: () => showFlow([ref]) }, t("flow")),
-    h("button", { class: "star", "aria-pressed": String(fav), "aria-label": t("favorite", { m: m.name }), title: "★", onclick: async e => {
+    h("button", { class: "star", "aria-pressed": String(fav), "aria-label": t("favorite", { m: m.name }), title: "★", disabled: !ready && !fav, onclick: async e => {
       const on = !s.favorites.includes(ref);
       await save({ favorites: on ? [...s.favorites, ref] : s.favorites.filter(f => f !== ref) });
       e.target.setAttribute("aria-pressed", String(on));
@@ -313,7 +323,8 @@ function renderModels() {
   const query = $("search").value.trim().toLowerCase();
   const onlyFree = $("only-free").checked;
   const blocks = [];
-  for (const p of allProviders(s)) {
+  // Eingerichtete Anbieter zuerst: Nur deren Modelle lassen sich auswählen.
+  for (const p of allProviders(s).sort((a, b) => isReady(b, s) - isReady(a, s))) {
     const updated = s.modelsUpdated[p.id];
     if (!isReady(p, s) && !p.publicList && !updated && !s.ownModels.some(m => m.provider === p.id)) continue;
     const rows = modelsOf(p.id, s).filter(m => {
@@ -323,7 +334,7 @@ function renderModels() {
     }).sort((a, b) => a.name.localeCompare(b.name));
     if (!rows.length) continue;
     const when = updated ? t("asOf", { date: new Date(updated).toLocaleString(t.lang, { dateStyle: "medium", timeStyle: "short" }) }) : t("sourceNew");
-    blocks.push(h("h3", {}, `${p.name} (${when})`), ...rows.map(m => modelRow(p, m)));
+    blocks.push(h("h3", {}, `${p.name} (${when})`), ...(isReady(p, s) ? [] : [h("p", { class: "soft" }, t("notReady", { p: p.name }))]), ...rows.map(m => modelRow(p, m)));
   }
   $("models").replaceChildren(...(blocks.length ? blocks : [h("p", { class: "soft" }, t("none"))]));
 
@@ -472,8 +483,8 @@ async function agree(ovh, quickAccess) {
   $("quick").checked = s.quick;
   await updateSources();
   if (ovh) await update(allProviders(s).filter(p => p.id === "ovh"));
-  if (ovh && !$("status").classList.contains("bad")) status(t(TOUCH ? "cDoneTouch" : "cDone"));
-  if (quick === false) status(`${$("status").textContent} ${t("quickDenied")}`, $("status").classList.contains("bad"));
+  if (ovh && !$("status").classList.contains("bad")) status(t(TOUCH ? "cDoneTouch" : "cDone"), false, true);
+  if (quick === false) status(`${$("status").textContent} ${t("quickDenied")}`, $("status").classList.contains("bad"), true);
 }
 // Beide Nachfragen müssen direkt im Klick starten.
 const askQuick = () => $("consent-quick").checked ? api.permissions.request(ALL_SITES).catch(() => false) : null;

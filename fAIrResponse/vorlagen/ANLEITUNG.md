@@ -3,13 +3,13 @@
 ## Installieren
 
 ### Chrome (auch Edge, Brave, Vivaldi, Opera)
-1. `{{slug}}-chrome.zip` in einen Ordner entpacken, der dauerhaft bestehen bleibt.
+{{chromeGuide}}1. `{{slug}}-chrome.zip` in einen Ordner entpacken, der dauerhaft bestehen bleibt.
 2. `chrome://extensions` öffnen und oben rechts den **Entwicklermodus** einschalten.
 3. **Entpackte Erweiterung laden** wählen und den Ordner angeben.
 
 ### Firefox (ab Version 140)
-- **Zum Ausprobieren:** `about:debugging#/runtime/this-firefox` öffnen, **Temporäres Add-on laden** wählen und `{{slug}}-firefox.zip` angeben. Das hält bis zum nächsten Neustart von Firefox.
-- **Dauerhaft:** Firefox verlangt eine Signatur von Mozilla. Die ZIP-Datei auf addons.mozilla.org mit einem kostenlosen Konto hochladen, als Vertriebsweg „selbst verteilen“ wählen und die signierte XPI-Datei installieren. Jede Versionsnummer gilt dort nur einmal. Für einen Probelauf deshalb vorher in `build.py` eine kleinere `VERSION` wie `0.9.0` eintragen, damit `1.0.0` für die Veröffentlichung frei bleibt. Die Kennung `{{firefoxId}}` darf nach dem ersten Hochladen nicht mehr geändert werden.
+{{firefoxGuide}}- **Zum Ausprobieren:** `about:debugging#/runtime/this-firefox` öffnen, **Temporäres Add-on laden** wählen und `{{slug}}-firefox.zip` angeben. Das hält bis zum nächsten Neustart von Firefox.
+- **Dauerhaft:** Firefox verlangt eine Signatur von Mozilla. Die ZIP-Datei auf addons.mozilla.org mit einem kostenlosen Konto hochladen, als Vertriebsweg „selbst verteilen“ wählen und die signierte XPI-Datei installieren. Jede Versionsnummer gilt dort nur einmal. Für jede weitere Fassung deshalb vorher `VERSION` in `build.py` erhöhen. Die Kennung `{{firefoxId}}` darf nach dem ersten Hochladen nicht mehr geändert werden.
 
 ### Safari (Mac)
 - **Zum Ausprobieren:** Safari > Einstellungen > Erweitert > **Funktionen für Webentwickler anzeigen** einschalten. Danach im Bereich **Entwickler** auf **Temporäre Erweiterung hinzufügen** klicken und `{{slug}}-safari.zip` auswählen.
@@ -40,22 +40,33 @@ Der DuckDuckGo-Browser lässt derzeit keine eigenen Erweiterungen zu. Unter Wind
 
 ## Bedienen
 
-**Chatten:** Auf das Symbol in der Symbolleiste klicken oder Alt+Umschalt+C drücken. „Markierten Text übernehmen“ holt eine Textstelle von der Seite in den Chat. Der Verlauf bleibt bis zum Beenden des Browsers erhalten.
+**Ein Menü für alle Seiten:** Ein Klick auf das Symbol in der Symbolleiste öffnet das Menü mit **Inhaltsauswahl** und **Chat**. Es ist auf jeder Seite dasselbe. Nach einem Rechtsklick oder mit markiertem Text geht es mit der Inhaltsauswahl auf, sonst mit dem zuletzt benutzten Tab. Die Symbole zeigen ihre Bedeutung, wenn du mit der Maus darauf bleibst.
+
+Sobald du auf die Seite klickst, schließt der Browser das Menü. Deine Auswahl bleibt: Oben auf der Seite steht dann eine schmale Zeile mit **Antworten**, und das Symbol zeigt die Zahl der Inhalte. Öffnest du das Menü in einem anderen Tab, zieht die Auswahl dorthin um. So kannst du hier etwas auswählen und dort antworten.
+
+**Chatten:** Auf das Symbol klicken oder Alt+Umschalt+C drücken. Das Anführungszeichen ❝ holt markierten Text von der Seite in den Chat. Die Antwort entsteht auch dann weiter, wenn das Menü zugeht. Auf Seiten, die der Browser sperrt, etwa seinen eigenen Einstellungen, geht nur der Chat.
+
+**Eigener Tab:** ⤢ öffnet den Chat in einem Tab mit den Reitern **Chat** und **Einstellungen**. Davon gibt es immer nur einen, ein erneuter Aufruf holt ihn nach vorn. Der Verlauf bleibt bis zum Beenden des Browsers erhalten.
 
 **Auf eine Stelle antworten:** Text markieren, Rechtsklick, **Mit … darauf antworten**. Gibt es auf der Seite genau ein großes Textfeld, landet die Antwort dort. Sonst klickst du in das gewünschte Feld.
 
 **Mit einem Klick antworten:** Im Tab „Schnellantwort“ den **Roboter-Knopf** einschalten und den Zugriff erlauben. Offene Seiten neu laden. Danach erscheint der Knopf neben markiertem Text. Ein Klick schreibt die Antwort und fügt sie in das zuletzt benutzte Textfeld ein.
 
 **Auf Smartphone und Tablet:** Dort gibt es kein eigenes Rechtsklick-Menü.
-- Text markieren, {{name}} im Browser-Menü öffnen, **Auf Markierung antworten**.
-- Oder **Inhalte für KI-Antwort auswählen** und Inhalte antippen. **Bereich vergrößern** nimmt mehr dazu, **Markierung übernehmen** eine markierte Textstelle.
+- Text markieren, {{name}} im Browser-Menü öffnen, **Antworten**.
+- Oder {{name}} öffnen, unter **Inhaltsauswahl** auf **Auf der Seite auswählen** tippen und Inhalte antippen. **Bereich vergrößern** nimmt mehr dazu, **Markierung übernehmen** eine markierte Textstelle.
 - Am schnellsten geht es mit dem Roboter-Knopf aus dem Tab „Schnellantwort“.
 
 **Auf mehrere Inhalte antworten:**
-1. Rechtsklick auf die Seite, **Inhalte für KI-Antwort auswählen**. Alternativ Alt+Umschalt+A oder der Knopf im Chat-Fenster.
+1. Rechtsklick auf die Seite, **Inhalte für KI-Antwort auswählen**. Alternativ Alt+Umschalt+A oder im Menü **Auf der Seite auswählen**.
 2. Inhalte anklicken oder Textstellen markieren. Jede Auswahl bekommt eine Nummer.
 3. Abwählen: noch einmal anklicken, oder ✕ an der Nummer oder in der Liste.
 4. In das Textfeld klicken und **Antworten** drücken.
+
+**Auf E-Mails antworten:**
+- **Mail lesen:** Den Text der Mail anklicken. Das klappt auch bei reinem Text ohne Absätze.
+- **Im Antwortfeld:** Rechtsklick in das Feld. Das Zitat der Mail ist dann schon ausgewählt, und mit **Antworten** landet der Text darüber. Für einen Teil des Zitats diese Stelle markieren.
+- Zeigt das Mailprogramm die Mail in einem Rahmen einer fremden Adresse, geht nur: Text markieren, Rechtsklick, **Mit … darauf antworten**.
 
 **Umschalt+Klick** nimmt den nächstgrößeren Bereich. **Pause** oder **Esc** gibt die Seite wieder frei, etwa um „Mehr anzeigen“ anzuklicken. Die Auswahl bleibt dabei erhalten.
 
@@ -80,15 +91,15 @@ Sind alle Listen abgeschaltet, zeigt {{name}} bei Online-Diensten keine Modelle.
 Nennt ein Anbieter etwas nicht, steht dort „keine Angabe“. Alle Angaben stammen von den Diensten selbst und sind ungeprüft.
 
 ## Angaben ändern und veröffentlichen
-Name, Firefox-Kennung, Autor, Sponsorenlink und Adresse des Quellcodes stehen in `config.json`. Leere Felder werden weggelassen, nur Name, Kennung und Autor oder E-Mail sind Pflicht. Texte änderst du in `src/` und `vorlagen/`, nicht in den erzeugten Dateien.
+Name, Firefox-Kennung, Autor, Sponsorenlink, Adresse des Quellcodes und die Store-Links stehen in `config.json`. Leere Felder werden weggelassen, nur Name, Kennung und Autor oder E-Mail sind Pflicht. Texte änderst du in `src/` und `vorlagen/`, nicht in den erzeugten Dateien.
 
-**Auf GitHub:** Im Reiter **Actions** gibt es vier Abläufe.
-- **Name und Angaben ändern:** Felder ausfüllen und starten. Alle Texte und Pakete werden neu erzeugt und übernommen. Den Namen des Repositorys änderst du getrennt unter **Settings > General** und trägst die neue Adresse danach als `quellcode` ein.
+**Auf GitHub:** Im Reiter **Actions** gibt es vier Abläufe:
+- **Name und Angaben ändern:** ein Formular für `config.json`. Geändert werden nur diese Datei und die daraus erzeugten Texte (README, Anleitung, Lizenzhinweis, Datenschutzseite), nicht der Quelltext in `src/`. Dort stehen Platzhalter, die erst beim Bauen gefüllt werden. Den Namen des Repositorys änderst du getrennt unter **Settings > General** und trägst die neue Adresse danach als `quellcode` ein.
 - **Version veröffentlichen:** legt ein Release mit den Paketen an. Für jede weitere Veröffentlichung vorher `VERSION` in `build.py` erhöhen.
 - **Datenschutzseite veröffentlichen:** stellt `docs/` ins Netz, sobald unter **Settings > Pages** als Source **GitHub Actions** gewählt ist. Läuft danach von selbst.
-- **Bauen:** läuft bei jeder Änderung von selbst. Es genügt also auch, `config.json` direkt auf GitHub zu bearbeiten.
+- **ZIP-Pakete bauen:** läuft bei jeder Änderung von selbst und legt die Pakete für Chrome, Firefox und Safari unten auf der Seite des Laufs unter „Artifacts“ ab. Es genügt also auch, `config.json` direkt auf GitHub zu bearbeiten.
 
-**Auf dem eigenen Rechner:** `python3 build.py` ausführen, die Pakete liegen danach in `dist/`.
+**Auf dem eigenen Rechner:** `./bauen.sh` ausführen, die Pakete liegen danach in `dist/`. `./bauen.sh pfad/zum/quellcode.zip` spielt vorher ein neues Quellcode-Paket ein. Deine Angaben in `config.json` bleiben dabei erhalten.
 
 **Für die Stores:** Sie verlangen eine Adresse für die Datenschutzerklärung. `docs/index.html` lässt sich mit GitHub Pages veröffentlichen (siehe oben), `Datenschutz-und-Hinweise.html` ist dieselbe Datei für eine eigene Website. Rechtstexte und Namen vorher anwaltlich prüfen lassen.
 

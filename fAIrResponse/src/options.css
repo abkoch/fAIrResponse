@@ -10,6 +10,10 @@ div#settings,.sub{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20p
 #tabs button,#tabs a{border:0;background:none;text-align:left;white-space:normal;padding:8px 14px;color:var(--soft)}
 #tabs button:hover,#tabs a:hover{background:var(--paper);color:var(--ink)}
 #tabs [aria-current],#tabs [aria-current]:hover,#tabs [aria-selected=true],#tabs [aria-selected=true]:hover{background:var(--mark);color:var(--on-mark);font-weight:600}
+#pages{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+#pages a,#pages button{display:flex;align-items:center;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-1px;background:none;color:var(--soft);font-weight:600;text-decoration:none}
+#pages a:hover,#pages button:hover{color:var(--ink)}
+#pages [aria-current]{color:var(--ink);border-bottom-color:var(--ring)}
 #support{display:grid;gap:8px;justify-items:start}
 main{max-width:980px;margin:0 auto;padding:32px 16px 64px;display:grid;gap:20px}
 .top{display:flex;align-items:center;gap:14px}
@@ -19,7 +23,13 @@ h1 span{color:var(--ring)}
 .tagline{margin:2px 0 0;font-size:14px;color:var(--soft)}
 h2{margin:0;font-size:20px}
 .top{flex-wrap:wrap}
-#status{margin:0;flex:1 1 200px;color:var(--soft)}
+/* Meldungen schweben unten, damit sie überall auf der Seite zu sehen sind */
+#notice{position:fixed;z-index:20;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:min(680px,calc(100vw - 24px));padding:8px 8px 8px 18px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--ring);border-radius:10px;box-shadow:0 8px 28px rgba(10,18,28,.25);opacity:0;pointer-events:none;transition:opacity .2s}
+#notice.show{opacity:1;pointer-events:auto}
+#notice:not(.show) button{visibility:hidden}
+#notice button{flex:none;min-height:36px;width:36px;padding:0;border:0;background:none;color:var(--soft)}
+@media (pointer:coarse){#notice button{min-height:44px;width:44px}}
+#status{margin:0;overflow-wrap:anywhere}
 .lang{display:flex;align-items:center;gap:8px;font-size:14px}
 .lang select{width:auto}
 #status.bad{color:var(--bad)}

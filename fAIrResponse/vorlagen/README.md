@@ -12,21 +12,22 @@
 - **Reply to a selection:** highlight text, right-click, get a reply in the text field.
 - **Reply to several parts at once:** pick comments or paragraphs one after another.
 - **One-click button (optional):** appears next to highlighted text.
-- **Chat:** open it from the toolbar icon or with Alt+Shift+C.
+- **One menu for every page:** “Select content” and “Chat” at the toolbar icon. A right-click opens it with the selection. Selection and chat follow you from tab to tab.
+- **Emails:** works with plain text, with messages shown in an embedded frame, and with the quoted text in a reply field. The reply goes above the quote.
 - **Your choice of model:** OVHcloud, Kilo Gateway, OpenRouter, Groq, Ollama on your own computer, or any OpenAI-compatible service. The models offered for the online services come from public lists that you can change.
 - **Data flow view:** shows for each model where your input goes and what the services state about storage and training.
 - **Languages:** English, German, French, Spanish, Italian.
 
 ## Install
-Download the package for your browser from the [latest release](../../releases/latest).
+Packages for all browsers are in the [latest release](../../releases/latest).
 
 | Browser | How |
 | --- | --- |
-| Chrome, Edge, Brave, Vivaldi, Opera | Unzip `{{slug}}-chrome.zip`, open `chrome://extensions`, turn on developer mode, choose **Load unpacked**. |
-| Firefox 140+ (Android 142+) | To try it out: `about:debugging#/runtime/this-firefox`, **Load Temporary Add-on**, select `{{slug}}-firefox.zip`. It stays until Firefox restarts. Permanent installation requires a version signed by Mozilla. |
+| Chrome, Edge, Brave, Vivaldi, Opera | {{chromeEn}} `{{slug}}-chrome.zip`, open `chrome://extensions`, turn on developer mode, choose **Load unpacked**. |
+| Firefox 140+ (Android 142+) | {{firefoxEn}}: `about:debugging#/runtime/this-firefox`, **Load Temporary Add-on**, select `{{slug}}-firefox.zip`. It stays until Firefox restarts.{{firefoxSignedEn}} |
 | Safari 17.4+ | To try it out: enable the developer features, then add `{{slug}}-safari.zip` as a temporary extension. |
 
-**Status:** tested automatically in Chromium with simulated AI services. Firefox, Safari and real mobile devices have not been tested yet. Reports are welcome.
+**Status:** tested in Chromium. Firefox, Safari and real mobile devices have not been tested yet. Reports are welcome.
 
 ## Privacy
 - The author runs no server and receives no data: no content, no keys, no statistics, no tracking.
@@ -39,10 +40,10 @@ Details: [privacy and legal notes](docs/index.html) (HTML, also included in the 
 AI can make mistakes, so check every reply. Disclose when a reply was created with the help of AI. That is fAIr.
 
 ## Build
-You need Python 3, nothing else:
+On Linux, macOS or in Git Bash, with Python 3:
 
 ```
-python3 build.py
+./bauen.sh
 ```
 
 The packages end up in `dist/`. Name, Firefox ID, author, sponsor link and repository address are set in `config.json` and inserted everywhere. On GitHub you can change them under **Actions > Name und Angaben ändern > Run workflow**.

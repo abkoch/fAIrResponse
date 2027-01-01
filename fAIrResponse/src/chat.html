@@ -9,20 +9,13 @@
 <link rel="stylesheet" href="chat.css">
 <script type="module" src="chat.js"></script>
 </head>
-<body class="chat">
-<header>
-  <img src="icons/48.png" alt="" width="28" height="28">
-  <h1>{{nameHtml}}</h1>
-  <button id="new" class="icon" data-title="chatNew">＋</button>
-  <button id="tab" class="icon" data-title="chatTab">⤢</button>
-  <button id="settings" class="icon" data-title="settings">⚙</button>
+<body class="chat tab">
+<header class="top">
+  <img src="icons/128.png" alt="" width="48" height="48">
+  <div class="brand"><h1>{{nameHtml}}</h1><p class="tagline" data-t="tagline"></p></div>
+  <button id="new" class="icon" type="button" data-title="chatNew">＋</button>
 </header>
-<nav id="tabs" hidden></nav>
-<div id="page" class="tools">
-  <button id="answer" data-t="replySel"></button>
-  <button id="pick" data-t="menuPick"></button>
-  <button id="quote" data-t="chatQuote"></button>
-</div>
+<nav id="pages"></nav>
 <div id="log" role="log" aria-live="polite"></div>
 <form id="form">
   <textarea id="input" rows="2" data-placeholder="chatPlaceholder"></textarea>

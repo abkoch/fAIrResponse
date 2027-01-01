@@ -15,6 +15,7 @@
     <div class="brand"><h1>{{nameHtml}}</h1><!--nav--><p class="tagline"></p><!--/nav--></div>
     <nav class="line"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></nav>
   </header>
+  <!--nav--><nav id="pages"></nav><!--/nav-->
   <div class="sub">
   <!--nav--><nav id="tabs"></nav><!--/nav-->
   <section class="legal">
@@ -22,7 +23,7 @@
   <p id="note" class="box" hidden></p>
   <article lang="de">
     <h2>Datenschutz und rechtliche Hinweise</h2>
-    <p class="soft">Stand: 31. Dezember 2026, für Version 1.0.0</p>
+    <p class="soft">Stand: 31. Dezember 2026, für Version 1.0.0 und neuer</p>
 
     <h2>1. Das Wichtigste</h2>
     <ul>
@@ -36,7 +37,7 @@
     </ul>
 
     <h2>2. Daten in deinem Browser</h2>
-    <p>Einstellungen, Zeitpunkt deiner Zustimmung, Signaturtext, Modell-Listen und API-Schlüssel werden lokal im Browserprofil gespeichert, unverschlüsselt und ohne Synchronisierung durch {{name}}. Gespeichert wird außerdem je Modell, über welchen Server die letzte Antwort kam und wann. Ausgewählte Inhalte und Antworten werden nicht dauerhaft gespeichert. Der Chatverlauf bleibt nur bis zum Beenden des Browsers im Arbeitsspeicher und lässt sich mit „Neuer Chat“ sofort löschen. Alles lässt sich in den Einstellungen löschen, ebenso durch Entfernen der Erweiterung.</p>
+    <p>Einstellungen, Zeitpunkt deiner Zustimmung, Signaturtext, Modell-Listen und API-Schlüssel werden lokal im Browserprofil gespeichert, unverschlüsselt und ohne Synchronisierung durch {{name}}. Gespeichert wird außerdem je Modell, über welchen Server die letzte Antwort kam und wann. Ausgewählte Inhalte und Antworten werden nicht dauerhaft gespeichert. Der Chatverlauf und ein angefangener Chat-Text bleiben nur bis zum Beenden des Browsers im Arbeitsspeicher. „Neuer Chat“ löscht den Verlauf sofort. Alles lässt sich in den Einstellungen löschen, ebenso durch Entfernen der Erweiterung.</p>
 
     <h2>3. Daten an KI-Anbieter</h2>
     <p>Erst wenn du eine Antwort anforderst, sendet dein Browser direkt an den gewählten Anbieter:</p>
@@ -112,7 +113,7 @@
 
   <article lang="en" hidden>
     <h2>Privacy and legal notes</h2>
-    <p class="soft">As of 31 December 2026, for version 1.0.0. The German version prevails, unless mandatory consumer law says otherwise.</p>
+    <p class="soft">As of 31 December 2026, for version 1.0.0 and later. The German version prevails, unless mandatory consumer law says otherwise.</p>
 
     <h2>1. Key points</h2>
     <ul>
@@ -126,7 +127,7 @@
     </ul>
 
     <h2>2. Data in your browser</h2>
-    <p>Settings, the time of your consent, signature text, model lists and API keys are stored locally in the browser profile, unencrypted and not synchronised by {{name}}. For each model, {{name}} also stores which server the last reply came through and when. Selected content and replies are not stored permanently. The chat history stays in memory only until you quit the browser, and “New chat” deletes it at once. You can delete everything in the settings or by removing the extension.</p>
+    <p>Settings, the time of your consent, signature text, model lists and API keys are stored locally in the browser profile, unencrypted and not synchronised by {{name}}. For each model, {{name}} also stores which server the last reply came through and when. Selected content and replies are not stored permanently. The chat history and a message you have started stay in memory only until you quit the browser. “New chat” deletes the history at once. You can delete everything in the settings or by removing the extension.</p>
 
     <h2>3. Data sent to AI providers</h2>
     <p>Only when you request a reply does your browser send the following directly to the chosen provider:</p>

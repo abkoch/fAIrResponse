@@ -17,6 +17,10 @@ div#settings,.sub{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20p
 #tabs button,#tabs a{border:0;background:none;text-align:left;white-space:normal;padding:8px 14px;color:var(--soft)}
 #tabs button:hover,#tabs a:hover{background:var(--paper);color:var(--ink)}
 #tabs [aria-current],#tabs [aria-current]:hover,#tabs [aria-selected=true],#tabs [aria-selected=true]:hover{background:var(--mark);color:var(--on-mark);font-weight:600}
+#pages{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+#pages a,#pages button{display:flex;align-items:center;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-1px;background:none;color:var(--soft);font-weight:600;text-decoration:none}
+#pages a:hover,#pages button:hover{color:var(--ink)}
+#pages [aria-current]{color:var(--ink);border-bottom-color:var(--ring)}
 #support{display:grid;gap:8px;justify-items:start}
 main{max-width:980px;margin:0 auto;padding:32px 16px 64px;display:grid;gap:20px}
 .top{display:flex;align-items:center;gap:14px}
@@ -26,7 +30,13 @@ h1 span{color:var(--ring)}
 .tagline{margin:2px 0 0;font-size:14px;color:var(--soft)}
 h2{margin:0;font-size:20px}
 .top{flex-wrap:wrap}
-#status{margin:0;flex:1 1 200px;color:var(--soft)}
+/* Meldungen schweben unten, damit sie überall auf der Seite zu sehen sind */
+#notice{position:fixed;z-index:20;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:min(680px,calc(100vw - 24px));padding:8px 8px 8px 18px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--ring);border-radius:10px;box-shadow:0 8px 28px rgba(10,18,28,.25);opacity:0;pointer-events:none;transition:opacity .2s}
+#notice.show{opacity:1;pointer-events:auto}
+#notice:not(.show) button{visibility:hidden}
+#notice button{flex:none;min-height:36px;width:36px;padding:0;border:0;background:none;color:var(--soft)}
+@media (pointer:coarse){#notice button{min-height:44px;width:44px}}
+#status{margin:0;overflow-wrap:anywhere}
 .lang{display:flex;align-items:center;gap:8px;font-size:14px}
 .lang select{width:auto}
 #status.bad{color:var(--bad)}
@@ -192,6 +202,7 @@ pre{margin:8px 0 0;padding:10px 12px;background:var(--field);border-radius:9px;f
     <div class="brand"><h1>f<span>AI</span>rResponse</h1></div>
     <nav class="line"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></nav>
   </header>
+  
   <div>
   
   <section class="legal">
@@ -199,7 +210,7 @@ pre{margin:8px 0 0;padding:10px 12px;background:var(--field);border-radius:9px;f
   <p id="note" class="box" hidden></p>
   <article lang="de">
     <h2>Datenschutz und rechtliche Hinweise</h2>
-    <p class="soft">Stand: 31. Dezember 2026, für Version 1.0.0</p>
+    <p class="soft">Stand: 31. Dezember 2026, für Version 1.0.0 und neuer</p>
 
     <h2>1. Das Wichtigste</h2>
     <ul>
@@ -213,7 +224,7 @@ pre{margin:8px 0 0;padding:10px 12px;background:var(--field);border-radius:9px;f
     </ul>
 
     <h2>2. Daten in deinem Browser</h2>
-    <p>Einstellungen, Zeitpunkt deiner Zustimmung, Signaturtext, Modell-Listen und API-Schlüssel werden lokal im Browserprofil gespeichert, unverschlüsselt und ohne Synchronisierung durch fAIrResponse. Gespeichert wird außerdem je Modell, über welchen Server die letzte Antwort kam und wann. Ausgewählte Inhalte und Antworten werden nicht dauerhaft gespeichert. Der Chatverlauf bleibt nur bis zum Beenden des Browsers im Arbeitsspeicher und lässt sich mit „Neuer Chat“ sofort löschen. Alles lässt sich in den Einstellungen löschen, ebenso durch Entfernen der Erweiterung.</p>
+    <p>Einstellungen, Zeitpunkt deiner Zustimmung, Signaturtext, Modell-Listen und API-Schlüssel werden lokal im Browserprofil gespeichert, unverschlüsselt und ohne Synchronisierung durch fAIrResponse. Gespeichert wird außerdem je Modell, über welchen Server die letzte Antwort kam und wann. Ausgewählte Inhalte und Antworten werden nicht dauerhaft gespeichert. Der Chatverlauf und ein angefangener Chat-Text bleiben nur bis zum Beenden des Browsers im Arbeitsspeicher. „Neuer Chat“ löscht den Verlauf sofort. Alles lässt sich in den Einstellungen löschen, ebenso durch Entfernen der Erweiterung.</p>
 
     <h2>3. Daten an KI-Anbieter</h2>
     <p>Erst wenn du eine Antwort anforderst, sendet dein Browser direkt an den gewählten Anbieter:</p>
@@ -290,7 +301,7 @@ pre{margin:8px 0 0;padding:10px 12px;background:var(--field);border-radius:9px;f
 
   <article lang="en" hidden>
     <h2>Privacy and legal notes</h2>
-    <p class="soft">As of 31 December 2026, for version 1.0.0. The German version prevails, unless mandatory consumer law says otherwise.</p>
+    <p class="soft">As of 31 December 2026, for version 1.0.0 and later. The German version prevails, unless mandatory consumer law says otherwise.</p>
 
     <h2>1. Key points</h2>
     <ul>
@@ -304,7 +315,7 @@ pre{margin:8px 0 0;padding:10px 12px;background:var(--field);border-radius:9px;f
     </ul>
 
     <h2>2. Data in your browser</h2>
-    <p>Settings, the time of your consent, signature text, model lists and API keys are stored locally in the browser profile, unencrypted and not synchronised by fAIrResponse. For each model, fAIrResponse also stores which server the last reply came through and when. Selected content and replies are not stored permanently. The chat history stays in memory only until you quit the browser, and “New chat” deletes it at once. You can delete everything in the settings or by removing the extension.</p>
+    <p>Settings, the time of your consent, signature text, model lists and API keys are stored locally in the browser profile, unencrypted and not synchronised by fAIrResponse. For each model, fAIrResponse also stores which server the last reply came through and when. Selected content and replies are not stored permanently. The chat history and a message you have started stay in memory only until you quit the browser. “New chat” deletes the history at once. You can delete everything in the settings or by removing the extension.</p>
 
     <h2>3. Data sent to AI providers</h2>
     <p>Only when you request a reply does your browser send the following directly to the chosen provider:</p>
