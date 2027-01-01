@@ -3,75 +3,54 @@
 
 import { api } from "./api.js";
 import { translator } from "./i18n.js";
-import { DEFAULT_SOURCES, scoreOf, foundProviders, listedProvider, listedModels, httpsUrl } from "./sources.js";
+import { scoreOf, foundProviders, listedProvider, listedModels, httpsUrl, shortId } from "./sources.js";
+import { BUNDLED, metaOf, blockOf } from "./meta.js";
 export { api };
 
 /* ---------- Anbieter ---------- */
 
-export const BUILTIN_PROVIDERS = [
-  {
-    id: "ovh",
-    name: "OVHcloud",
-    baseUrl: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
-    hintKey: "pOvh",
-    switch: "ovh",       // ohne Schlüssel, wird per Zustimmung eingeschaltet
-    publicList: true,
-    allFree: true,       // anonym kostenlos, obwohl die Liste Preise für Kunden nennt
-    // Eigene Angabe von OVHcloud (Produktseite, geprüft 31.12.2026). Keine auswertbare Liste nennt sie bisher;
-    // sobald eine das tut, geht deren Angabe vor.
-    stated: { trains: false, keeps: false },
-    about: "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/"
-  },
-  {
-    id: "kilo",
-    name: "Kilo Gateway",
-    baseUrl: "https://ai-gateway.kilo.ai/api/v1",
-    hosts: ["api.kilo.ai"], // ältere Adresse desselben Dienstes, so führen ihn manche Listen
-    hintKey: "pKilo",
-    proxy: true,
-    switch: "kilo",      // ohne Schlüssel, wird per Zustimmung eingeschaltet
-    publicList: true,
-    openRouterStyle: true,
-    terms: "https://kilo.ai/terms", privacy: "https://kilo.ai/privacy"
-  },
-  {
-    id: "openrouter",
-    name: "OpenRouter",
-    baseUrl: "https://openrouter.ai/api/v1",
-    keyUrl: "https://openrouter.ai/settings/keys",
-    hintKey: "pOpenrouter",
-    publicList: true,
-    openRouterStyle: true,
-    proxy: true,         // Modellanbieter sehen OpenRouter statt deiner IP-Adresse
-    terms: "https://openrouter.ai/terms", privacy: "https://openrouter.ai/privacy"
-  },
-  {
-    id: "groq",
-    name: "Groq",
-    baseUrl: "https://api.groq.com/openai/v1",
-    keyUrl: "https://console.groq.com/keys",
-    hintKey: "pGroq",
-    terms: "https://console.groq.com/docs/legal", privacy: "https://groq.com/privacy-policy"
-  },
-  {
-    id: "ollama",
-    name: "Ollama",
-    baseUrl: "http://localhost:11434/v1",
-    noKey: true,
-    hintKey: "pOllama"
-  }
-];
+/* Der einzige fest eingetragene Anbieter, weil er auf dem eigenen Rechner läuft und in keiner Liste steht.
+   Alle Online-Anbieter kommen aus den Modell-Listen (sources.js), Besonderheiten aus data/lists.json (meta.js). */
+const OLLAMA = { id: "ollama", name: "Ollama", baseUrl: "http://localhost:11434/v1", noKey: true, hintKey: "pOllama" };
 
-export const CONSENT_VERSION = 2; // erhöhen, wenn sich die Hinweise wesentlich ändern
+/* Schnittstellen nach Art von OpenRouter nennen Preise, Server und Datenregeln je Modell und arbeiten als Vermittler.
+   OpenRouter selbst kann bei jeder Anfrage Speichern und Training untersagen. */
+const ROUTERS = /(^|\.)(openrouter\.ai|kilo\.ai)$/;
+const isOpenRouter = provider => new URL(provider.baseUrl).hostname === "openrouter.ai";
+
+function complete(p, s) {
+  const host = new URL(p.baseUrl).hostname;
+  const rule = metaOf(s).rules[host];
+  return {
+    ...p, hasKey: Boolean(s.keys[p.id]),
+    ...(ROUTERS.test(host) && { openRouterStyle: true, proxy: true }),
+    ...(host === "openrouter.ai" && { hintKey: "pOpenrouter" }),
+    ...(rule?.about && { about: rule.about }), ...(rule?.terms && { terms: rule.terms })
+  };
+}
+
+/* Ohne Schlüssel sofort nutzbar und mit der Zustimmung eingeschaltet. Name und Adresse kommen aus den Listen;
+   gleich sein muss der ganze Servername, damit sich niemand mit einer ähnlichen Adresse einschleicht. */
+export const defaultRules = s => Object.entries(metaOf(s).rules).filter(([, r]) => r.default).map(([host, r]) => ({ host, ...r }));
+function defaultProviders(s) {
+  const found = foundProviders(s);
+  return defaultRules(s).flatMap(({ host, name }) => {
+    const p = found.find(x => new URL(x.baseUrl).hostname === host);
+    return p ? [{ id: shortId(p.baseUrl), name: name || p.name, baseUrl: p.baseUrl, keyless: true, listed: true }] : [];
+  });
+}
+
+export const CONSENT_VERSION = 3; // erhöhen, wenn sich die Hinweise wesentlich ändern
 
 export const DEFAULT_SETTINGS = {
-  sources: DEFAULT_SOURCES.map(url => ({ url, on: true })),
+  sources: BUNDLED.lists.map(url => ({ url, on: true })),
   sourceData: {},      // Adresse -> { at, error?, models, providers }
   consent: null,       // { version, at }
-  ovh: false,
-  kilo: false,
+  on: {},              // providerId -> true: ohne Schlüssel eingeschaltet
+  meta: null,          // { at, error?, data } zuletzt geladene data/lists.json
+  autoLists: true,     // Listen höchstens einmal täglich selbst auffrischen
   uiLanguage: "auto",
-  sourcesVersion: 0,   // Stand der einmaligen Umstellung in background.js
+  sourcesVersion: 0,   // Stand der einmaligen Umstellung (upgrade)
   signatureOn: false,
   signatureText: "",   // leer = Standardtext in der Sprache der Oberfläche
   quick: false,
@@ -92,8 +71,33 @@ export const DEFAULT_SETTINGS = {
 };
 
 export async function loadSettings() {
-  const stored = await api.storage.local.get(Object.keys(DEFAULT_SETTINGS));
-  return { ...structuredClone(DEFAULT_SETTINGS), ...stored };
+  const stored = await api.storage.local.get([...Object.keys(DEFAULT_SETTINGS), "ovh", "kilo"]);
+  return { ...structuredClone(DEFAULT_SETTINGS), ...upgrade(stored) };
+}
+
+/* Einstellungen aus Version 1.0.1 und älter übernehmen. Dort standen vier Online-Anbieter fest im Programm. */
+export const SETTINGS_VERSION = 4;
+const FORMER = {
+  kilo: { name: "Kilo Gateway", baseUrl: "https://ai-gateway.kilo.ai/api/v1", keyUrl: "https://app.kilo.ai" },
+  openrouter: { name: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1", keyUrl: "https://openrouter.ai/settings/keys" },
+  groq: { name: "Groq", baseUrl: "https://api.groq.com/openai/v1", keyUrl: "https://console.groq.com/keys" }
+};
+// Schon damals empfohlen: Wer eine davon entfernt hat, bekommt sie nicht wieder eingetragen.
+const KNOWN_LISTS = ["https://github.com/mnfst/awesome-free-llm-apis", "https://github.com/ClawLabsAI/free-ai-models"];
+const FORMER_LISTS = ["https://github.com/BeyenAI/awesome-free-llm-api-2026", "https://github.com/obierlaire/zdr"];
+export function upgrade(stored) {
+  if (!Object.keys(stored).length || stored.sourcesVersion >= SETTINGS_VERSION) return stored;
+  const { ovh, kilo, ...s } = stored;
+  const custom = s.customProviders ?? [];
+  const added = Object.entries(FORMER)
+    .filter(([id]) => (s.keys?.[id] || (id === "kilo" && kilo)) && !custom.some(p => p.id === id))
+    .map(([id, p]) => ({ id, custom: true, ...p, claims: {} }));
+  const sources = s.sources?.filter(x => !FORMER_LISTS.includes(x.url));
+  return {
+    ...s, sourcesVersion: SETTINGS_VERSION, customProviders: [...custom, ...added],
+    on: { ...(ovh && { ovh: true }), ...(kilo && { kilo: true }) },
+    ...(sources && { sources: [...sources, ...BUNDLED.lists.filter(url => !KNOWN_LISTS.includes(url) && !sources.some(x => x.url === url)).map(url => ({ url, on: true }))] })
+  };
 }
 
 export const saveSettings = patch => api.storage.local.set(patch);
@@ -101,7 +105,14 @@ export const saveSettings = patch => api.storage.local.set(patch);
 export const hasConsent = s => s.consent?.version === CONSENT_VERSION;
 export const signatureOf = s => s.signatureOn ? (s.signatureText.trim() || translator(s.uiLanguage)("signDefault")) : "";
 
-export const allProviders = s => [...BUILTIN_PROVIDERS, ...s.customProviders];
+/* Von Hand eingetragene Anbieter bleiben immer, aus Listen übernommene nur, solange sie nicht gesperrt sind. */
+export const fromList = p => Boolean(p.listed || p.claims);
+export const blockedProviders = s => s.customProviders.filter(p => fromList(p) && blockOf(p.baseUrl, s));
+export const allProviders = s => {
+  const own = s.customProviders.filter(p => !(fromList(p) && blockOf(p.baseUrl, s)));
+  const ids = new Set(own.map(p => p.id));
+  return [...defaultProviders(s).filter(p => !ids.has(p.id)), OLLAMA, ...own].map(p => complete(p, s));
+};
 export const refOf = (providerId, modelId) => `${providerId}::${modelId}`;
 
 export function hostPattern(baseUrl) {
@@ -110,15 +121,14 @@ export function hostPattern(baseUrl) {
 }
 
 export function isReady(provider, s) {
-  if (provider.switch) return Boolean(s[provider.switch]);
   if (provider.noKey) return Boolean(s.modelsUpdated[provider.id]);
   if (provider.custom && !provider.claims && provider.modelIds?.length) return true; // z. B. eigener Server ohne Schlüssel
-  return Boolean(s.keys[provider.id]);
+  return Boolean(s.keys[provider.id] || s.on[provider.id]);
 }
 
 /* ---------- Modell-Liste ---------- */
 
-const NOT_CHAT = /(whisper|tts|orpheus|embed|guard|image|imagen|veo|audio|live|transcri|rerank|moderation|banana|omni|robotics|computer-use|lyria|aqa|translate|summarise|stable-diffusion|^nvr-|^bge-|^clef-|^solaria-|decision|toolcall|decider)/i;
+const NOT_CHAT = /(whisper|(^|[\/:-])ocr|tts|orpheus|embed|guard|image|imagen|veo|audio|live|transcri|rerank|moderation|banana|omni|robotics|computer-use|lyria|aqa|translate|summarise|stable-diffusion|^nvr-|^bge-|^clef-|^solaria-|decision|toolcall|decider)/i;
 
 export function isExpired(model, now = Date.now()) {
   return Boolean(model.expires) && Date.parse(model.expires) <= now;
@@ -138,14 +148,12 @@ export function normalizeModels(providerId, json) {
     seen.add(id);
 
     let free = false;
-    if (BUILTIN_PROVIDERS.find(p => p.id === providerId)?.allFree) {
-      free = true;
-    } else if (typeof m.isFree === "boolean") {
+    if (typeof m.isFree === "boolean") {
       free = m.isFree;
     } else if (m.pricing) {
       // Manche Modelle kosten pro Anfrage statt pro Token.
       free = ["prompt", "completion", "request"].every(k => Number(m.pricing[k] ?? 0) === 0);
-    } else if (providerId === "groq" || providerId === "ollama") {
+    } else if (providerId === "ollama") {
       free = true;
     }
     const name = String(m.name ?? m.display_name ?? id)
@@ -187,7 +195,7 @@ function curated(provider, s, live) {
 export function modelsOf(providerId, s) {
   const custom = s.customProviders.find(p => p.id === providerId);
   const manual = (custom && !custom.claims ? custom.modelIds ?? [] : []).map(id => ({ id, name: id, free: false }));
-  const provider = custom ?? BUILTIN_PROVIDERS.find(p => p.id === providerId);
+  const provider = allProviders(s).find(p => p.id === providerId);
   const loaded = curated(provider, s, s.models[providerId] ?? []).filter(m => !manual.some(x => x.id === m.id));
   const list = [...manual, ...loaded].filter(m => !isExpired(m));
   // Von Hand ergänzte Modelle: Kennt der Anbieter das Modell doch, bleiben dessen Angaben erhalten.
@@ -198,8 +206,8 @@ export function modelsOf(providerId, s) {
   return [...own, ...list.filter(m => !own.some(x => x.id === m.id))];
 }
 
-/* Kilo kennzeichnet je Modell, ob mit Eingaben trainiert werden darf. Unklar gilt als ja. */
-export const mayTrain = (provider, model) => provider.id === "kilo" ? model.trains !== false : model.trains === true;
+/* Darf mit Eingaben trainiert werden? Die Angabe zum Modell geht der zum Anbieter vor. */
+export const mayTrain = (provider, model, s) => model.trains ?? (!model.zdr && policyOf(provider, s).trains === true);
 
 /* Läuft die angesprochene Adresse auf dem eigenen Rechner? */
 export const isLocal = provider => Boolean(provider.baseUrl) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(new URL(provider.baseUrl).hostname);
@@ -211,25 +219,24 @@ export const isOllamaCloud = (provider, model) => provider.id === "ollama" && /[
 export function isPrivate(provider, model, s) {
   if (isOllamaCloud(provider, model)) return false;
   if (provider.id === "ollama") return true;
-  if (provider.id === "openrouter") return model.zdr === true;
+  if (isOpenRouter(provider)) return model.zdr === true;
   const { trains, keeps } = policyOf(provider, s);
   return trains === false && keeps === false;
 }
 
-/* Datenregeln eines Anbieters: Angaben aus den aktuellen Listen gehen vor, erst danach zählen
-   die beim Einrichten übernommenen und zuletzt die mitgelieferten. null = keine Angabe. */
+/* Datenregeln eines Anbieters aus den Listen und data/lists.json. Widersprechen sie sich, zählt die strengere Angabe.
+   Was beim Einrichten in der Liste stand, gilt nur, wenn heute niemand mehr etwas dazu sagt. null = keine Angabe. */
 export function policyOf(provider, s) {
   const listed = provider.baseUrl ? listedProvider(provider, s) : null;
-  const fallback = provider.claims
-    ? { trains: provider.claims.noTraining ? false : null, keeps: provider.claims.noRetention ? false : null }
-    : provider.stated ?? {};
+  const rule = provider.baseUrl && fromList(provider) ? metaOf(s).rules[new URL(provider.baseUrl).hostname] : null;
+  const strict = (key, claim) => {
+    const said = [listed?.[key], rule?.[key]].filter(v => typeof v === "boolean");
+    return said.length ? said.includes(true) : claim ? false : null;
+  };
+  const trains = strict("trains", provider.claims?.noTraining), keeps = strict("keeps", provider.claims?.noRetention);
   return {
-    trains: listed?.trains ?? fallback.trains ?? null,
-    keeps: listed?.keeps ?? fallback.keeps ?? null,
-    headquarters: listed?.headquarters ?? fallback.headquarters ?? null,
-    datacenters: listed?.datacenters?.length ? listed.datacenters : fallback.datacenters ?? [],
-    quota: listed?.quota ?? "",
-    basis: listed && (listed.trains ?? listed.keeps) !== null ? "list" : provider.claims ? "list" : provider.stated ? "bundled" : null
+    trains, keeps, headquarters: listed?.headquarters ?? null, datacenters: listed?.datacenters ?? [], quota: listed?.quota ?? "",
+    basis: (trains ?? keeps) === null ? null : typeof (listed?.trains ?? listed?.keeps) === "boolean" || provider.claims ? "list" : "bundled"
   };
 }
 
@@ -269,7 +276,7 @@ export async function refreshModels(provider, s) {
   if (!res.ok) throw await httpError(t, res, provider);
   const list = normalizeModels(provider.id, await res.json());
   if (!list.length) throw new ReplyError(t("eNoModels", { p: provider.name }));
-  if (provider.id === "openrouter") {
+  if (isOpenRouter(provider)) {
     const zdr = await zeroRetentionIds(provider);
     for (const m of list) if (zdr.has(m.id)) {
       m.zdr = true;
@@ -423,7 +430,7 @@ async function httpError(t, res, provider, model) {
 export function describeError(t, status, detail, provider, model) {
   const who = model ? `${model.name} (${provider.name})` : provider.name;
   if (status === 401 || status === 403 || /api key not valid/i.test(detail)) {
-    return provider.switch
+    return fromList(provider) && !provider.hasKey
       ? new ReplyError(t("eDenied", { who }), { retry: true, action: "options" })
       : new ReplyError(t("eKey", { p: provider.name }), { action: "options" });
   }
@@ -462,13 +469,13 @@ const SILENCE_MS = 45000;
 /* Alles, was außer den Nachrichten zum Anbieter geht. Auch die Datenfluss-Ansicht zeigt genau dies. */
 export function requestPlan(provider, model, s) {
   // Bei Modellen aus der strengen Stufe die Zusage auch in der Anfrage erzwingen.
-  const enforce = s.strict && provider.id === "openrouter" && isPrivate(provider, model, s);
+  const enforce = s.strict && isOpenRouter(provider) && isPrivate(provider, model, s);
   const extras = provider.openRouterStyle
     ? { reasoning: { effort: "low" }, ...(enforce && { provider: { zdr: true, data_collection: "deny" } }) }
-    : ["groq", "ovh"].includes(provider.id) ? { reasoning_effort: "low" } : {};
+    : fromList(provider) ? { reasoning_effort: "low" } : {};
   const headers = { "Content-Type": "application/json" };
   if (s.keys[provider.id]) headers.Authorization = `Bearer ${s.keys[provider.id]}`;
-  if (provider.id === "openrouter") headers["X-Title"] = "{{name}}";
+  if (isOpenRouter(provider)) headers["X-Title"] = "{{name}}";
   return { url: `${provider.baseUrl}/chat/completions`, headers, extras, enforce };
 }
 
@@ -563,8 +570,8 @@ export async function generate(req, s, hooks) {
   if (!candidates.length) throw new ReplyError(t(s.strict ? "eStrict" : "eSetup"), { action: "options" });
   if (ref !== "auto") {
     const { provider, model } = candidates[0];
-    if (provider.switch && !isReady(provider, s)) throw new ReplyError(t("eSetup"), { action: "options" });
-    if (provider.keyUrl && !s.keys[provider.id]) throw new ReplyError(t("eNoKey", { p: provider.name }), { action: "options" });
+    if (provider.listed && !isReady(provider, s)) throw new ReplyError(t("eSetup"), { action: "options" });
+    if (provider.keyUrl && !isReady(provider, s)) throw new ReplyError(t("eNoKey", { p: provider.name }), { action: "options" });
   }
   const messages = req.chat ? buildChat(req.chat, s) : buildMessages(req, s);
   let last;
@@ -587,10 +594,28 @@ export async function generate(req, s, hooks) {
   throw last;
 }
 
-/* Anbieter aus den Listen, die noch nicht eingerichtet sind. */
-// Google schließt das Gratis-Kontingent der Gemini-API für Programme im EWR, in der Schweiz und in GB aus.
-const NOT_SUGGESTED = /^https:\/\/generativelanguage\.googleapis\.com\//;
+/* Anbieter aus den Listen, die noch nicht eingerichtet sind. Nennen sie eine Firma unter mehreren Adressen,
+   zählt die mit den strengeren Angaben. OpenRouter steht oben, weil sich dort Speichern und Training untersagen lassen. */
 export function suggestions(s) {
-  const taken = new Set(allProviders(s).filter(p => p.baseUrl).flatMap(p => [new URL(p.baseUrl).hostname, ...(p.hosts ?? [])]));
-  return foundProviders(s).filter(p => !taken.has(new URL(p.baseUrl).hostname) && !NOT_SUGGESTED.test(p.baseUrl));
+  const taken = new Set(allProviders(s).map(p => shortId(p.baseUrl)));
+  const bad = p => (p.trains === true ? 2 : 0) + (p.keeps === true ? 1 : 0);
+  const byId = new Map();
+  for (const p of foundProviders(s)) {
+    const id = shortId(p.baseUrl);
+    if (taken.has(id)) continue;
+    const old = byId.get(id);
+    if (!old || bad(p) > bad(old)) byId.set(id, p);
+  }
+  return [...byId.values()].map(p => ({ ...p, controlled: isOpenRouter(p) })).sort((a, b) => b.controlled - a.controlled);
+}
+
+/* Adressen, die laut Listen ohne Schlüssel antworten. */
+export const keylessUrls = s => new Set(foundProviders(s).filter(p => p.keyless).map(p => p.baseUrl));
+
+/* Ein Vorschlag wird zum eigenen Eintrag. Schlüssel oder Aktivieren folgen getrennt. */
+export function adopt(p, s) {
+  const base = shortId(p.baseUrl);
+  let id = base;
+  for (let n = 2; allProviders(s).some(x => x.id === id) || s.customProviders.some(x => x.id === id); n++) id = `${base}-${n}`;
+  return { id, custom: true, name: p.name, baseUrl: p.baseUrl, ...(p.keyUrl && { keyUrl: p.keyUrl }), ...(p.about && { about: p.about }), claims: { noTraining: p.trains === false, noRetention: p.keeps === false } };
 }

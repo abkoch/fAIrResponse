@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "updated": "2027-01-01",
+  "lists": [
+    "https://github.com/mnfst/awesome-free-llm-apis",
+    "https://github.com/ClawLabsAI/free-ai-models",
+    "https://github.com/pacocartones/free-llm-api-hub"
+  ],
+  "providerRules": {
+    "oai.endpoints.kepler.ai.cloud.ovh.net": {
+      "default": true,
+      "name": "OVHcloud",
+      "training": false,
+      "retention": false,
+      "about": "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/",
+      "terms": "https://www.ovhcloud.com/en-ie/terms-and-conditions/contracts/"
+    }
+  },
+  "blocked": [
+    { "match": "generativelanguage.googleapis.com", "reason": "Google does not allow the free quota for apps used by people in the EEA, Switzerland and the UK" }
+  ]
+}

@@ -26,13 +26,13 @@ Der DuckDuckGo-Browser lässt derzeit keine eigenen Erweiterungen zu. Unter Wind
 1. Nach der Installation öffnet sich der Einstellungen-Tab mit den Hinweisen.
 2. Wer möchte, kreuzt den **1-Klick-Knopf** an. Er erscheint neben markiertem Text und braucht Zugriff auf alle Websites, nach dem der Browser fragt. Einschalten geht auch später im Tab „Schnellantwort“.
 3. **Zustimmen und sofort starten** wählen. Damit antworten kostenlose Modelle über OVHcloud, ohne Schlüssel und Anmeldung. Der Zugang ist begrenzt und zeitweise ausgelastet.
-4. **Empfohlen:** Bei OpenRouter einen kostenlosen Schlüssel erstellen, einfügen, **Speichern**, dann **Testen**. OpenRouter arbeitet als Proxy: Der Modellanbieter sieht deine IP-Adresse nicht. Nur wenige Gratis-Modelle dort verzichten auf Training und Speicherung, ihre Auswahl wechselt.
+4. **Empfohlen:** Im Tab „Modell-Listen“ bei OpenRouter auf **Einrichten** klicken, dort einen kostenlosen Schlüssel erstellen, einfügen, **Speichern**, dann **Testen**. OpenRouter arbeitet als Proxy: Der Modellanbieter sieht deine IP-Adresse nicht. Nur wenige Gratis-Modelle dort verzichten auf Training und Speicherung, ihre Auswahl wechselt.
 
 **So wählt die Automatik:** zuerst Modelle ohne Training und Speicherung über einen Proxy, dann solche ohne Proxy, dann das lokale Modell. Im Tab „Datenschutz“ lässt sich diese Strenge lockern. Dann stehen mehr Gratis-Modelle bereit, die aber oft mit Eingaben trainieren dürfen.
 
 **Nur auf dem eigenen Gerät:** Ollama auf dem Rechner installieren und im Tab „KI-Anbieter“ verbinden.
 
-**Woher die Modelle kommen:** Bei allen Online-Diensten nur aus den Listen im Tab „Modell-Listen“. Fest eingebaut ist keines. Sind alle Listen abgeschaltet oder noch nie geladen, bleiben nur Ollama und selbst eingetragene Modelle und Anbieter.
+**Woher die Modelle kommen:** Alle Online-Anbieter und ihre Modelle stammen aus den Listen im Tab „Modell-Listen“. Fest eingebaut ist nur Ollama. Sind alle Listen abgeschaltet oder noch nie geladen, bleiben nur Ollama und selbst eingetragene Modelle und Anbieter.
 
 **Eigene Modelle:** Im Tab „Modelle“ unter **Eigenes Modell hinzufügen** den Anbieter wählen und die Modell-ID eintragen. Das Modell muss in keiner Liste stehen. Mit **Testen** siehst du, ob es antwortet. Ist es für dich kostenlos, darf es auch die Automatik nutzen, sofern es zu deiner Datenschutz-Einstellung passt.
 
@@ -81,10 +81,10 @@ Im Tab „Modelle“ hat jedes Modell einen Knopf **Datenfluss**, ebenso die Aut
 
 Die Ansicht entsteht bei jedem Öffnen neu, auch für selbst hinzugefügte Anbieter:
 - **Anfrage:** genau die Adresse und die Angaben, die {{name}} tatsächlich verschickt.
-- **Server hinter einem Vermittler:** live über `/models/{Modell}/endpoints` und `/providers`, wie es OpenRouter und Kilo anbieten.
+- **Server hinter einem Vermittler:** live über `/models/{Modell}/endpoints` und `/providers`, wie es OpenRouter anbietet.
 - **Letzte Antwort:** der tatsächlich benutzte Server, sofern der Dienst ihn nennt.
 
-Welche Modelle der eingebauten Dienste erscheinen, bestimmen die Modell-Listen, auch bei OVHcloud. Preise, Ablaufdaten und beteiligte Server ergänzt der Anbieter, höchstens einen Tag alt. Fest enthalten sind nur die Adressen der Anbieter und die eigene Angabe von OVHcloud, Eingaben weder zu speichern noch zum Training zu nutzen. Dafür gibt es bisher keine auswertbare Liste. Nennt eine Liste dazu etwas, geht deren Angabe vor.
+Anbieter und Modelle bestimmen die Modell-Listen. Preise, Ablaufdaten und beteiligte Server ergänzt der Anbieter, höchstens einen Tag alt. Für einzelne Anbieter ergänzt `data/lists.json` die Datenregeln. Widersprechen sich Angaben, gilt die strengere.
 
 Sind alle Listen abgeschaltet, zeigt {{name}} bei Online-Diensten keine Modelle. Ist eine Liste vorübergehend nicht erreichbar, gelten ihre zuletzt geladenen Daten.
 
@@ -99,17 +99,37 @@ Name, Firefox-Kennung, Autor, Sponsorenlink, Adresse des Quellcodes und die Stor
 - **Datenschutzseite veröffentlichen:** stellt `docs/` ins Netz, sobald unter **Settings > Pages** als Source **GitHub Actions** gewählt ist. Läuft danach von selbst.
 - **ZIP-Pakete bauen:** läuft bei jeder Änderung von selbst und legt die Pakete für Chrome, Firefox und Safari unten auf der Seite des Laufs unter „Artifacts“ ab. Es genügt also auch, `config.json` direkt auf GitHub zu bearbeiten.
 
-**Auf dem eigenen Rechner:** `./bauen.sh` ausführen, die Pakete liegen danach in `dist/`. `./bauen.sh pfad/zum/quellcode.zip` spielt vorher ein neues Quellcode-Paket ein. Deine Angaben in `config.json` bleiben dabei erhalten.
+**Auf dem eigenen Rechner:** `./bauen.sh` ausführen, die Pakete liegen danach in `dist/`. `./bauen.sh pfad/zum/quellcode.zip` spielt vorher ein neues Quellcode-Paket ein. Deine Angaben in `config.json` bleiben dabei erhalten, ebenso eine neuere eigene `data/lists.json`.
 
 **Für die Stores:** Sie verlangen eine Adresse für die Datenschutzerklärung. `docs/index.html` lässt sich mit GitHub Pages veröffentlichen (siehe oben), `Datenschutz-und-Hinweise.html` ist dieselbe Datei für eine eigene Website. Rechtstexte und Namen vorher anwaltlich prüfen lassen.
 
 ## Modell-Listen
-Im Tab „Modell-Listen“ stehen die Quellen für Bewertungen und neue Anbieter. Voreingestellt sind drei GitHub-Repositories. Möglich ist jede https-Adresse zu:
+Im Tab „Modell-Listen“ stehen die Quellen für alle Online-Anbieter, ihre Modelle und Bewertungen. Voreingestellt sind drei GitHub-Repositories. Möglich ist jede https-Adresse zu:
 - einem GitHub-Repository mit `data/models.json`, `data/providers.json`, `models.json`, `providers.json` oder `README.md`,
 - einer JSON-Datei, z. B. `{"models":[{"id":"…","score":80}]}` oder `{"providers":[{"name":"…","baseUrl":"https://…/v1","topModels":["…"],"trainingSafe":true,"retention":0,"headquarters":"FR","datacenters":["FR"]}]}`,
 - einer Markdown-Tabelle mit Anbietern und ihren `/v1`-Adressen.
 
-Neue Anbieter aus den Listen erhalten erst Daten, wenn du sie einrichtest. Fehler in einer Liste kann nur deren Anbieter korrigieren, bei GitHub meist über „Issues“. **Liste aktualisieren** lädt alles sofort neu, sonst geschieht das bei Benutzung höchstens einmal täglich.
+**Vorschläge:** Gefundene Anbieter erhalten erst Daten, wenn du sie einrichtest oder aktivierst. **Aktivieren** steht bei denen, die laut Liste ohne Schlüssel antworten. Oben stehen die, die laut Liste nicht trainieren, die übrigen sind eingeklappt.
+
+**Aktualisieren:** höchstens einmal täglich von selbst, wenn du {{name}} benutzt, oder mit **Modell-Listen aktualisieren**. Die automatische Aktualisierung lässt sich abschalten, empfohlen ist das nicht.
+
+Fehler in einer Liste kann nur deren Anbieter korrigieren, bei GitHub meist über „Issues“.
+
+## Quellen zentral pflegen: data/lists.json
+Diese Datei gilt für alle Versionen ab 1.0.2, sobald sie auf `main` liegt. Ein neues Release ist dafür nicht nötig. Der Name des Repositorys, `main` und der Pfad dürfen sich nicht ändern, denn die Adresse steckt in jeder installierten Version.
+
+- **`format`:** bleibt 1.
+- **`updated`:** Datum der letzten Änderung, darf nie zurückgehen.
+- **`lists`:** empfohlene Listen. Neue Nutzer bekommen sie sofort, bisherige sehen sie als Vorschlag.
+- **`providerRules`:** Regeln je Servername.
+  - `default`: wird mit der Zustimmung ohne Schlüssel eingeschaltet. Braucht `name` und `terms`.
+  - `training`, `retention`: `false` heißt kein Training, keine Speicherung. Bei Widerspruch zu den Listen gilt die strengere Angabe.
+  - `about`, `terms`: Links zu Produktseite und Bedingungen.
+- **`blocked`:** sofort gesperrt. `match` ist ein Servername, samt Unteradressen, oder die https-Adresse einer Liste. `reason` ist der angezeigte Grund, am besten auf Englisch.
+
+**Nur mit einer neuen Version wirksam:** ein neuer Anbieter mit `default` sowie ein neues `"training": false` oder `"retention": false`. So kann niemand, der das GitHub-Konto übernimmt, still einen fremden Server zum Empfänger machen. Verschärfungen und Sperren wirken immer sofort.
+
+**Verträglich bleiben:** Felder nur ergänzen, nie umbenennen, entfernen oder umdeuten. `./bauen.sh` und der Ablauf „ZIP-Pakete bauen“ prüfen die Datei, letzterer auch mit allen veröffentlichten Versionen. Eine fehlerhafte Datei schadet den Nutzern nicht, dann gilt der letzte gültige Stand.
 
 ## Grenzen
 - Browserinterne Seiten und Erweiterungs-Stores sind für Erweiterungen gesperrt.

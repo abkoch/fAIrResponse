@@ -1,6 +1,7 @@
-import { api, loadSettings, saveSettings, allProviders, refreshModels, modelsOf, autoCandidates, refOf, isReady, hostPattern, generate, hasConsent, isPrivate, suggestions, mayTrain, policyOf, CONSENT_VERSION } from "./core.js";
+import { api, loadSettings, saveSettings, allProviders, refreshModels, modelsOf, autoCandidates, refOf, isReady, hostPattern, generate, hasConsent, isPrivate, suggestions, adopt, mayTrain, policyOf, blockedProviders, defaultRules, keylessUrls, CONSENT_VERSION, SETTINGS_VERSION } from "./core.js";
 import { translator, LANGS } from "./i18n.js";
-import { DEFAULT_SOURCES, loadSources, sourceHostPattern } from "./sources.js";
+import { refreshLists, newLists, sourceHostPattern } from "./sources.js";
+import { metaOf, blockOf } from "./meta.js";
 import { buildPages } from "./nav.js";
 import { openFlow } from "./flow.js";
 import { DONATE_URL, SOURCE_URL } from "./config.js";
@@ -98,10 +99,31 @@ showTab(location.hash.slice(1));
 
 function renderProviders() {
   $("setup").hidden = allProviders(s).some(p => isReady(p, s));
-  $("providers").replaceChildren(...allProviders(s).map(providerCard));
+  $("providers").replaceChildren(...allProviders(s).map(providerCard), ...blockedProviders(s).map(p => h("div", { class: "provider" },
+    h("div", { class: "title" }, h("b", {}, p.name), h("span", { class: "tag warn" }, t("blocked"))),
+    h("small", {}, `${t("blockedHint")} ${blockOf(p.baseUrl, s).reason}`),
+    h("div", { class: "line" }, h("button", { onclick: () => removeProvider(p) }, t("remove"))))));
 }
 
+$("more-providers").addEventListener("click", () => { showTab("sources", true); $("found-box").scrollIntoView(); });
+
 const link = (href, label) => h("a", { href, target: "_blank", rel: "noreferrer" }, label);
+
+function keyField(p) {
+  const input = h("input", { type: "password", autocomplete: "off", spellcheck: false, value: s.keys[p.id] ?? "", placeholder: t("keyPlaceholder"), "aria-label": t("keyFor", { p: p.name }) });
+  return [input, h("button", { class: "main", onclick: async e => {
+    const granted = askPermission(p);
+    await busy(e.target, async () => {
+      if (!await granted) { status(t("noAccess", { p: p.name }), true); return; }
+      const keys = { ...s.keys };
+      const key = input.value.trim();
+      if (key) keys[p.id] = key; else delete keys[p.id];
+      await save({ keys });
+      if (key || p.custom) await update([p]);
+      renderAll();
+    });
+  } }, t("save"))];
+}
 
 function providerCard(p) {
   const ready = isReady(p, s);
@@ -115,9 +137,14 @@ function providerCard(p) {
   const line = h("div", { class: "line" });
   const testButton = () => h("button", { onclick: e => busy(e.target, () => test(p)) }, t("test"));
 
-  if (p.switch) {
+  // Hat der Browser den Zugriff auf die Adresse (noch) nicht, lässt er sich hier erteilen.
+  if (ready && !p.noKey) api.permissions.contains({ origins: [hostPattern(p.baseUrl)] }).then(ok => {
+    if (!ok) line.prepend(h("button", { class: "main", onclick: () => askPermission(p).then(renderAll) }, t("allowAccess")));
+  }).catch(() => {});
+
+  if (canDoWithoutKey(p)) {
     line.append(ready
-      ? h("button", { onclick: async () => { await save({ [p.switch]: false }); renderAll(); } }, t("disable"))
+      ? h("button", { onclick: async () => { await save({ on: { ...s.on, [p.id]: false } }); renderAll(); } }, t("disable"))
       : h("button", { class: "main", onclick: e => enable(e.target, p) }, t("enable")));
     if (ready) line.append(testButton());
   } else if (p.noKey) {
@@ -126,32 +153,26 @@ function providerCard(p) {
       await busy(e.target, async () => { await granted; await update([p]); });
     } }, t("connect")));
   } else {
-    const input = h("input", { type: "password", autocomplete: "off", spellcheck: false, value: s.keys[p.id] ?? "", placeholder: t("keyPlaceholder"), "aria-label": t("keyFor", { p: p.name }) });
-    line.append(input, h("button", { class: "main", onclick: async e => {
-      const granted = askPermission(p);
-      await busy(e.target, async () => {
-        if (!await granted) { status(t("noAccess", { p: p.name }), true); return; }
-        const keys = { ...s.keys };
-        const key = input.value.trim();
-        if (key) keys[p.id] = key; else delete keys[p.id];
-        await save({ keys });
-        if (key || p.custom) await update([p]);
-        renderAll();
-      });
-    } }, t("save")));
+    line.append(...keyField(p));
     if (ready) line.append(testButton());
   }
-  const quota = policyOf(p, s).quota;
+  // Ohne Schlüssel eingeschaltet, aber aus einer Liste: Ein eigener Schlüssel ist trotzdem möglich.
+  const extra = p.custom && canDoWithoutKey(p) ? [h("div", { class: "line" }, ...keyField(p))] : [];
+  const { quota, trains, keeps } = policyOf(p, s);
+  const facts = [canDoWithoutKey(p) && t("noKeyNeeded"), trains === true && t("trains"), trains === false && t("claimTrain"), keeps === false && t("claimKeep"), !p.noKey && p.claims && trains === null && t("claimNone")].filter(Boolean).join(" · ");
   if (p.custom) line.append(h("button", { onclick: () => removeProvider(p) }, t("remove")));
-  return h("div", { class: "provider" }, title, line, h("small", {}, p.hintKey ? t(p.hintKey) : p.baseUrl),
+  return h("div", { class: "provider" }, title, line, ...extra, h("small", {}, p.hintKey ? t(p.hintKey) : p.baseUrl), ...(facts && !p.noKey ? [h("small", {}, facts)] : []),
     ...(quota ? [h("small", {}, t("listQuota", { q: quota }))] : []));
 }
+
+// Mit eigenem Schlüssel gilt der Zugang mit Schlüssel. Ohne geht es nur, wenn eine Liste oder die Einschaltung es hergibt.
+const canDoWithoutKey = p => !s.keys[p.id] && Boolean(p.listed || s.on[p.id] || (p.claims && keylessUrls(s).has(p.baseUrl)));
 
 async function enable(button, p) {
   const granted = askPermission(p);
   await busy(button, async () => {
     if (!await granted) { status(t("noAccess", { p: p.name }), true); return; }
-    await save({ [p.switch]: true });
+    await save({ on: { ...s.on, [p.id]: true } });
     await update([p]);
   });
 }
@@ -225,7 +246,7 @@ $("custom-form").addEventListener("submit", async e => {
 async function update(providers) {
   status(t("loading"));
   // Ohne geladene Listen gäbe es keine Modelle.
-  if (!s.sources.some(x => x.on && s.sourceData[x.url])) await save({ sourceData: await loadSources(s) }, null);
+  if (!s.sources.some(x => x.on && s.sourceData[x.url])) await save(await refreshLists(s), null);
   const results = await Promise.allSettled(providers.map(p => refreshModels(p, s)));
   s = await loadSettings();
   const failed = results.flatMap((r, i) => r.status === "rejected" ? [r.reason.message ?? providers[i].name] : []);
@@ -237,7 +258,7 @@ async function update(providers) {
 
 $("refresh").addEventListener("click", e => busy(e.target, async () => {
   await updateSources();
-  await update(allProviders(s).filter(p => p.publicList || p.custom || isReady(p, s)));
+  await update(allProviders(s).filter(p => isReady(p, s)));
 }));
 
 const day = v => new Date(v).toLocaleDateString(t.lang, { day: "numeric", month: "long", timeZone: "UTC" });
@@ -252,7 +273,7 @@ function modelRow(p, m) {
       h("input", { type: "radio", name: "model", value: ref, checked: s.defaultModel === ref, disabled: !ready && s.defaultModel !== ref }),
       h("span", { class: "info" }, h("b", {}, m.name), h("small", {}, details))),
     h("span", { class: "side" }, h("span", { class: "tags" }, ...[
-      policyOf(p, s).trains === false && !p.proxy && "noTrain", (m.zdr || isPrivate(p, m, s)) && "zdrTag", p.proxy && "proxyTag", mayTrain(p, m) && "trains"
+      policyOf(p, s).trains === false && !p.proxy && "noTrain", (m.zdr || isPrivate(p, m, s)) && "zdrTag", p.proxy && "proxyTag", mayTrain(p, m, s) && "trains"
     ].filter(Boolean).map(k => h("span", { class: "tag warn" }, t(k))), ...(m.free ? [h("span", { class: "tag" }, t("free"))] : []), ...(m.own ? [h("span", { class: "tag warn" }, t("ownTag"))] : [])),
     ...(m.own ? [
       ...(isReady(p, s) ? [h("button", { class: "flow", onclick: e => busy(e.target, () => test(p, ref)) }, t("test"))] : []),
@@ -326,7 +347,7 @@ function renderModels() {
   // Eingerichtete Anbieter zuerst: Nur deren Modelle lassen sich auswählen.
   for (const p of allProviders(s).sort((a, b) => isReady(b, s) - isReady(a, s))) {
     const updated = s.modelsUpdated[p.id];
-    if (!isReady(p, s) && !p.publicList && !updated && !s.ownModels.some(m => m.provider === p.id)) continue;
+    if (!isReady(p, s) && !updated && !s.ownModels.some(m => m.provider === p.id)) continue;
     const rows = modelsOf(p.id, s).filter(m => {
       const ref = refOf(p.id, m.id);
       const pinned = m.own || ref === s.defaultModel || s.favorites.includes(ref);
@@ -356,9 +377,15 @@ $("only-free").addEventListener("change", renderModels);
 
 async function updateSources() {
   status(t("loading"));
-  await save({ sourceData: await loadSources(s) }, null);
+  await save(await refreshLists(s), null);
   renderAll();
 }
+$("lists-refresh").addEventListener("click", e => busy(e.target, async () => {
+  await updateSources();
+  await update(allProviders(s).filter(p => isReady(p, s)));
+  if (s.meta?.error) status(t("metaFail", { e: s.meta.error }), true);
+}));
+$("autoLists").addEventListener("change", async () => { await save({ autoLists: $("autoLists").checked }); renderAll(); });
 
 const saveSources = async sources => {
   const sourceData = Object.fromEntries(Object.entries(s.sourceData).filter(([url]) => sources.some(x => x.url === url)));
@@ -371,30 +398,67 @@ const sourceError = e => e === "empty" ? t("sourceEmpty") : t("sourceFail", { e 
 function renderSources() {
   $("sources").replaceChildren(...s.sources.map(({ url, on }) => {
     const d = s.sourceData[url];
-    const info = !d ? t("sourceNew") : d.error ? sourceError(d.error)
+    const stop = blockOf(url, s);
+    const info = stop ? `${t("blockedHint")} ${stop.reason}` : !d ? t("sourceNew") : d.error ? sourceError(d.error)
       : `${t("sourceOk", { m: d.models.length + d.providers.reduce((n, p) => n + (p.models?.length ?? 0), 0), p: d.providers.length })}, ${new Date(d.at).toLocaleString(t.lang, { dateStyle: "medium", timeStyle: "short" })}`;
     return h("div", { class: "source" },
       h("label", {},
-        h("input", { type: "checkbox", checked: on, onchange: e => saveSources(s.sources.map(x => x.url === url ? { url, on: e.target.checked } : x)) }),
+        h("input", { type: "checkbox", checked: on && !stop, disabled: Boolean(stop), onchange: e => saveSources(s.sources.map(x => x.url === url ? { url, on: e.target.checked } : x)) }),
         h("span", { class: "info" }, h("b", {}, url.replace(/^https:\/\//, "")), h("small", {}, info))),
       h("button", { onclick: () => saveSources(s.sources.filter(x => x.url !== url)) }, t("remove")));
   }));
+  // Alter der Daten. Ohne automatisches Auffrischen nach 30 Tagen deutlicher.
+  const at = s.meta?.at ?? 0;
+  $("lists-state").textContent = at ? t("listsState", { date: new Date(at).toLocaleString(t.lang, { dateStyle: "medium", timeStyle: "short" }) }) + (s.meta.error ? ` ${t("metaFail", { e: s.meta.error })}` : "") : t("sourceNew");
+  $("lists-state").classList.toggle("old", !s.autoLists && Date.now() - at > 30 * 24 * 3600 * 1000);
+  $("autoLists").checked = s.autoLists;
+
+  const fresh = newLists(s);
+  $("new-lists").hidden = !fresh.length;
+  $("new-lists").lastElementChild.replaceChildren(...fresh.map(url => h("div", { class: "source" },
+    h("span", { class: "info" }, h("b", {}, url.replace(/^https:\/\//, ""))),
+    h("button", { onclick: e => {
+      const granted = api.permissions.request({ origins: [sourceHostPattern(url)] }).catch(() => false);
+      busy(e.target, async () => { if (await granted) { await saveSources([...s.sources, { url, on: true }]); await updateSources(); } });
+    } }, t("add")))));
+
+  // Datensparsame zuerst. Wer trainiert oder dazu nichts angibt, steht eingeklappt darunter.
   const found = suggestions(s);
+  const good = found.filter(p => p.controlled || p.trains === false), rest = found.filter(p => !good.includes(p));
   $("found-box").hidden = !found.length;
-  $("found").replaceChildren(...found.map(p => h("div", { class: "source" },
-    h("span", { class: "info" }, h("b", {}, p.name), h("small", {}, [p.baseUrl, p.noTraining && t("claimTrain"), p.noRetention && t("claimKeep")].filter(Boolean).join(" · "))),
-    ...(p.keyUrl ? [link(p.keyUrl, t("getKey"))] : []),
-    h("button", { onclick: async () => {
-      // Nur eintragen. Schlüssel und Browser-Freigabe folgen in der Anbieter-Karte.
-      await save({ customProviders: [...s.customProviders, {
-        id: `custom-${Date.now().toString(36)}`, custom: true, name: p.name, baseUrl: p.baseUrl,
-        ...(p.keyUrl && { keyUrl: p.keyUrl }), claims: { noTraining: p.noTraining, noRetention: p.noRetention }
-      }] });
-      renderAll();
-      showTab("providers");
-      $("providers").lastElementChild.scrollIntoView({ block: "center" });
-      $("providers").lastElementChild.querySelector("input")?.focus();
-    } }, t("setUp")))));
+  $("more-providers").hidden = !found.length;
+  $("more-providers").textContent = t("moreProviders", { n: found.length });
+  $("found").replaceChildren(...good.map(suggestion), ...(rest.length ? [h("details", {}, h("summary", {}, t("foundRest", { n: rest.length })), ...rest.map(suggestion))] : []));
+}
+
+function suggestion(p) {
+  const facts = p.controlled ? t("pOpenrouter") : [p.keyless && t("noKeyNeeded"), p.trains === true ? t("trains") : p.trains === false ? t("claimTrain") : t("claimNone"), p.keeps === false && t("claimKeep")].filter(Boolean).join(" · ");
+  const add = async on => {
+    const provider = adopt(p, s);
+    await save({ customProviders: [...s.customProviders, provider], ...(on && { on: { ...s.on, [provider.id]: true } }) });
+    return provider;
+  };
+  return h("div", { class: "source" },
+    h("span", { class: "info" }, h("b", {}, p.name), h("small", {}, `${p.baseUrl} · ${facts}`)),
+    ...(p.about ? [link(p.about, t("info"))] : []),
+    ...(p.keyless
+      ? [h("button", { title: t("enableHint"), onclick: e => {
+          const granted = askPermission(p);
+          busy(e.target, async () => {
+            if (!await granted) { status(t("noAccess", { p: p.name }), true); return; }
+            await update([await add(true)]);
+          });
+        } }, t("enable"))]
+      : [...(p.keyUrl ? [link(p.keyUrl, t("getKey"))] : []),
+         h("button", { onclick: async () => {
+           // Nur eintragen. Schlüssel und Browser-Freigabe folgen in der Anbieter-Karte.
+           await add(false);
+           renderAll();
+           showTab("providers");
+           const card = [...$("providers").querySelectorAll(".provider")].at(-1);
+           card.scrollIntoView({ block: "center" });
+           card.querySelector("input")?.focus();
+         } }, t("setUp"))]));
 }
 
 $("source-form").addEventListener("submit", async e => {
@@ -413,7 +477,7 @@ $("source-form").addEventListener("submit", async e => {
   });
 });
 $("sources-reset").addEventListener("click", e => busy(e.target, async () => {
-  await saveSources(DEFAULT_SOURCES.map(url => ({ url, on: true })));
+  await saveSources(metaOf(s).lists.map(url => ({ url, on: true })));
   await updateSources();
   status(t("saved"));
 }));
@@ -470,10 +534,10 @@ $("wipe").addEventListener("click", async () => {
 
 /* ---------- Zustimmung ---------- */
 
-async function agree(ovh, quickAccess) {
+async function agree(useDefault, quickAccess) {
   await save({
     consent: { version: CONSENT_VERSION, at: new Date().toISOString() },
-    ovh, signatureOn: $("consent-sign").checked
+    signatureOn: $("consent-sign").checked
   }, null);
   $("signatureOn").checked = s.signatureOn;
   renderAll();
@@ -482,22 +546,42 @@ async function agree(ovh, quickAccess) {
   if (quick) await save({ quick: true }, null);
   $("quick").checked = s.quick;
   await updateSources();
-  if (ovh) await update(allProviders(s).filter(p => p.id === "ovh"));
-  if (ovh && !$("status").classList.contains("bad")) status(t(TOUCH ? "cDoneTouch" : "cDone"), false, true);
+  // Neu installiert: gleich die aktuell empfohlenen Listen nehmen, falls sie von denen im Paket abweichen.
+  if (!(await api.storage.local.get("sources")).sources) {
+    const lists = metaOf(s).lists;
+    const changed = lists.join() !== s.sources.map(x => x.url).join();
+    await save({ sources: lists.map(url => ({ url, on: true })), sourcesVersion: SETTINGS_VERSION }, null);
+    if (changed) await updateSources();
+  }
+  const ready = allProviders(s).filter(p => p.listed);
+  await save({ on: { ...s.on, ...Object.fromEntries(ready.map(p => [p.id, useDefault])) } }, null);
+  if (useDefault && !ready.length) status(s.meta?.error ? t("metaFail", { e: s.meta.error }) : t("autoNone"), true);
+  if (useDefault && ready.length) await update(ready);
+  if (useDefault && !$("status").classList.contains("bad")) status(t(TOUCH ? "cDoneTouch" : "cDone"), false, true);
   if (quick === false) status(`${$("status").textContent} ${t("quickDenied")}`, $("status").classList.contains("bad"), true);
 }
 // Beide Nachfragen müssen direkt im Klick starten.
 const askQuick = () => $("consent-quick").checked ? api.permissions.request(ALL_SITES).catch(() => false) : null;
 $("consent-go").addEventListener("click", () => {
-  askPermission(allProviders(s).find(p => p.id === "ovh"));
+  if (defaultRules(s).length) api.permissions.request({ origins: defaultRules(s).map(r => `https://${r.host}/*`) }).catch(() => false);
   agree(true, askQuick());
 });
 $("consent-own").addEventListener("click", () => agree(false, askQuick()));
+
+function renderConsent() {
+  const rules = defaultRules(s);
+  const names = rules.map(r => r.name).join(", ");
+  $("consent-default").hidden = $("consent-own").hidden = !rules.length;
+  $("consent-own").textContent = t("cOwn", { p: names });
+  $("consent-default").replaceChildren(h("span", {}, t("cDefault", { p: names })), " ",
+    ...rules.flatMap(r => [...(r.terms ? [link(r.terms, `${t("terms")} ${r.name}`), " "] : []), ...(r.about ? [link(r.about, t("info")), " "] : [])]));
+}
 
 function renderAll() {
   translatePage();
   $("consent").hidden = hasConsent(s);
   $("settings").hidden = !hasConsent(s);
+  renderConsent();
   renderProviders();
   renderModels();
   renderOwnForm();

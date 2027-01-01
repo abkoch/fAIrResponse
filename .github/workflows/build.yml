@@ -19,6 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # mit allen Versionen, für die Prüfung von data/lists.json
+      - name: data/lists.json mit allen veröffentlichten Versionen prüfen
+        run: node .github/scripts/lists_pruefen.mjs
       - name: Bauen und prüfen
         run: bash bauen.sh --pruefen
       - name: Erzeugte Dateien übernehmen

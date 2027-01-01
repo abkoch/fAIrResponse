@@ -14,7 +14,7 @@
 - **1-Klick-Knopf (abschaltbar):** erscheint neben markiertem Text.
 - **Ein Menü für alle Seiten:** „Inhaltsauswahl“ und „Chat“ am Symbol in der Symbolleiste. Ein Rechtsklick öffnet es mit der Inhaltsauswahl. Auswahl und Chat begleiten dich von Tab zu Tab.
 - **E-Mails:** klappt mit reinem Text, mit Mails in einem eingebetteten Rahmen und mit dem Zitat im Antwortfeld. Die Antwort landet über dem Zitat.
-- **Freie Modellwahl:** OVHcloud, Kilo Gateway, OpenRouter, Groq, Ollama auf dem eigenen Rechner oder jeder OpenAI-kompatible Dienst. Welche Modelle bei den Online-Diensten erscheinen, bestimmen öffentliche Listen, die du ändern kannst.
+- **Freie Modellwahl:** OVHcloud ohne Anmeldung, Dutzende weitere Anbieter aus öffentlichen Listen, Ollama auf dem eigenen Rechner oder jeder OpenAI-kompatible Dienst. Die Listen kannst du ändern. Unseriöse Quellen werden zentral über [`data/lists.json`](data/lists.json) gesperrt.
 - **Datenfluss-Ansicht:** zeigt je Modell, wohin deine Eingaben gehen und was die Dienste zu Speicherung und Training angeben.
 - **Sprachen:** Deutsch, Englisch, Französisch, Spanisch, Italienisch.
 

@@ -1,9 +1,10 @@
 // Datenfluss eines Modells: wird bei jedem Öffnen aus den Einstellungen, der tatsächlichen
 // Anfrage (requestPlan) und den Live-Angaben des Anbieters abgeleitet, nichts ist je Modell fest hinterlegt.
-//  - GET {Basis-URL}/models/{Modell}/endpoints  Server hinter einem Vermittler (OpenRouter, Kilo und kompatible)
+//  - GET {Basis-URL}/models/{Modell}/endpoints  Server hinter einem Vermittler (OpenRouter und kompatible)
 //  - GET {Basis-URL}/providers                  Land, Rechenzentren und Datenregeln dieser Server
 import { api, requestPlan, isLocal, isOllamaCloud, isReady, policyOf, fetchDirectory, hostPattern, resolveModel } from "./core.js";
 import { candidateUrls } from "./sources.js";
+import { blockOf } from "./meta.js";
 import { drawFlow, smallIcon } from "./flowgraph.js";
 
 const hostOf = url => new URL(url).hostname;
@@ -14,7 +15,7 @@ export async function loadRoute({ provider, model }, s) {
   if (isLocal(provider)) return { servers: null };
   const allowed = await api.permissions.contains({ origins: [hostPattern(provider.baseUrl)] }).catch(() => false);
   if (!allowed) return { servers: null };
-  const headers = !provider.publicList && s.keys[provider.id] ? { Authorization: `Bearer ${s.keys[provider.id]}` } : {};
+  const headers = !provider.openRouterStyle && s.keys[provider.id] ? { Authorization: `Bearer ${s.keys[provider.id]}` } : {};
   const path = model.id.split("/").map(x => encodeURIComponent(x).replace(/%3A/gi, ":")).join("/");
   try {
     const res = await fetch(`${provider.baseUrl}/models/${path}/endpoints`, { headers, credentials: "omit", signal: AbortSignal.timeout(12000) });
@@ -48,7 +49,7 @@ function lookup(provider, s) {
 
 /* Reine Daten, damit die Darstellung austauschbar bleibt. true/false/null = ja/nein/keine Angabe. */
 export function describeFlow({ provider, model }, s, route) {
-  const listHosts = new Set(s.sources.filter(x => x.on).map(x => hostOf(candidateUrls(x.url)[0])));
+  const listHosts = new Set(s.sources.filter(x => x.on && !blockOf(x.url, s)).map(x => hostOf(candidateUrls(x.url)[0])));
 
   const plan = requestPlan(provider, model, s);
   const own = isLocal(provider);

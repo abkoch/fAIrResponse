@@ -2,6 +2,26 @@
 
 Neueste Version zuerst. Der Abschnitt einer Version wird beim Veröffentlichen auf GitHub zum Text des Releases.
 
+## 1.0.2
+
+**Deutsch**
+- Alle Online-Anbieter und Modelle kommen jetzt aus öffentlichen Listen, fest eingebaut ist nur noch Ollama
+- Neue, besser belegte Liste mit Angaben zu Training, Speicherung und Zugang ohne Schlüssel
+- Unseriöse Quellen lassen sich zentral sperren, ohne neue Version
+- Anbieter ohne Schlüssel lassen sich mit einem Klick aktivieren
+- Knopf „Modell-Listen aktualisieren“ und Schalter für die automatische Aktualisierung
+- Die Bedingungen von OVHcloud sind vor der Zustimmung verlinkt, deshalb fragt die Erweiterung einmal neu
+- Vorhandene Schlüssel und Einstellungen bleiben erhalten
+
+**English**
+- All online providers and models now come from public lists, only Ollama is still built in
+- New, better documented list with statements on training, retention and access without a key
+- Untrustworthy sources can be blocked centrally without a new version
+- Providers that need no key can be turned on with one click
+- Button “Refresh model lists” and a switch for the automatic refresh
+- The terms of OVHcloud are linked before you agree, so the extension asks once more
+- Existing keys and settings are kept
+
 ## 1.0.1
 
 **Deutsch**

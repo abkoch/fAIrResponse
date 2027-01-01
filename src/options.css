@@ -185,3 +185,6 @@ pre{margin:8px 0 0;padding:10px 12px;background:var(--field);border-radius:9px;f
   dialog .head{top:-14px;margin:-14px -14px 0;padding:max(10px,env(safe-area-inset-top)) 14px 10px}
   dialog h2{font-size:17px}
 }
+#lists-state.old{color:var(--bad);font-weight:600}
+#found details{margin-top:8px}
+#found summary{cursor:pointer;padding:8px 0}

@@ -14,7 +14,7 @@ fAIrResponse is a browser extension that writes suggested replies to text on web
 - **One-click button (optional):** appears next to highlighted text.
 - **One menu for every page:** “Select content” and “Chat” at the toolbar icon. A right-click opens it with the selection. Selection and chat follow you from tab to tab.
 - **Emails:** works with plain text, with messages shown in an embedded frame, and with the quoted text in a reply field. The reply goes above the quote.
-- **Your choice of model:** OVHcloud, Kilo Gateway, OpenRouter, Groq, Ollama on your own computer, or any OpenAI-compatible service. The models offered for the online services come from public lists that you can change.
+- **Your choice of model:** OVHcloud without an account, dozens of further providers from public lists, Ollama on your own computer, or any OpenAI-compatible service. You can change the lists. Untrustworthy sources are blocked centrally through [`data/lists.json`](data/lists.json).
 - **Data flow view:** shows for each model where your input goes and what the services state about storage and training.
 - **Languages:** English, German, French, Spanish, Italian.
 

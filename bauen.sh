@@ -47,9 +47,15 @@ with open(sys.argv[2], "w", encoding="utf-8") as f:
     f.write(json.dumps(merge(mine, new), indent=2, ensure_ascii=False) + "\n")
 PY
   fi
+  # Ist die eigene data/lists.json neuer oder gleich alt, bleibt sie.
+  if [[ -f data/lists.json ]] && python3 -c 'import json, sys; a, b = (json.load(open(p, encoding="utf-8"))["updated"] for p in sys.argv[1:]); sys.exit(a < b)' data/lists.json "$quelle/data/lists.json" 2>/dev/null; then
+    cp data/lists.json "$quelle/data/lists.json"
+    echo "Deine data/lists.json bleibt erhalten."
+  fi
   rm -rf src vorlagen   # damit entfallene Dateien nicht liegen bleiben
   rm -f bauen.sh        # dieses Skript läuft gerade und darf nicht überschrieben werden
   cp -R "$quelle/." .
+  chmod +x bauen.sh     # das Entpacken vergisst das Recht zum Ausführen
   echo "Quelltext aus $(basename "$paket") eingespielt."
 fi
 

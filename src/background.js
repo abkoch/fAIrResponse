@@ -1,6 +1,6 @@
-import { api, loadSettings, saveSettings, refreshModels, allProviders, modelsOf, autoCandidates, resolveModel, refOf, mayTrain, labelOf, generate, isReady, hasConsent, signatureOf } from "./core.js";
+import { api, loadSettings, saveSettings, refreshModels, allProviders, modelsOf, autoCandidates, resolveModel, refOf, mayTrain, labelOf, generate, isReady, hasConsent, signatureOf, SETTINGS_VERSION } from "./core.js";
 import { translator } from "./i18n.js";
-import { DEFAULT_SOURCES, loadSources } from "./sources.js";
+import { refreshLists } from "./sources.js";
 
 const menus = api.contextMenus ?? api.menus;
 const DAY = 24 * 60 * 60 * 1000;
@@ -37,38 +37,22 @@ function buildMenu() {
 api.runtime.onInstalled.addListener(({ reason }) => {
   buildMenu();
   syncQuick();
-  dropRetiredSources();
+  migrate();
   if (reason === "install") showPage("options.html");
 });
 api.runtime.onStartup.addListener(buildMenu);
 
-// Gemini gehört nicht mehr zu den Voreinstellungen: Schlüssel und Verweise mit entfernen.
-async function dropGemini() {
-  const s = await loadSettings();
-  const gone = ref => /^(gemini|chrome)::/.test(ref);
-  const drop = o => Object.fromEntries(Object.entries(o).filter(([k]) => k !== "gemini" && k !== "chrome"));
-  await saveSettings({
-    keys: drop(s.keys), models: drop(s.models), modelsUpdated: drop(s.modelsUpdated),
-    ownModels: s.ownModels.filter(m => m.provider !== "gemini"), favorites: s.favorites.filter(f => !gone(f)),
-    defaultModel: gone(s.defaultModel) ? "auto" : s.defaultModel
-  });
-  await api.storage.local.remove("localReady");
-}
-
-// Gespeicherte Listen einmalig an die neuen Voreinstellungen anpassen.
-async function dropRetiredSources() {
-  const { sources, sourceData, sourcesVersion } = await loadSettings();
-  if (sourcesVersion >= 3) return;
-  await dropGemini();
-  if (sourcesVersion === 2) return saveSettings({ sourcesVersion: 3 });
-  const old = "https://github.com/obierlaire/zdr"; // enthielt nie Modelle
-  const { [old]: _, ...rest } = sourceData;
-  const added = DEFAULT_SOURCES.filter(url => !sources.some(x => x.url === url)).slice(0, 1).map(url => ({ url, on: true }));
-  await saveSettings({ sourcesVersion: 3, sources: [...added, ...sources.filter(x => x.url !== old)], sourceData: rest });
+// Einstellungen älterer Versionen einmalig umschreiben. Bis dahin rechnet loadSettings sie jedes Mal um.
+async function migrate() {
+  const { sourcesVersion, ovh, kilo, ...rest } = await api.storage.local.get();
+  if (!Object.keys(rest).length || sourcesVersion >= SETTINGS_VERSION) return;
+  const { customProviders, on, sources } = await loadSettings();
+  await saveSettings({ sourcesVersion: SETTINGS_VERSION, customProviders, on, ...(rest.sources && { sources }) });
+  await api.storage.local.remove(["ovh", "kilo", "localReady"]);
 }
 api.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  if (["defaultModel", "models", "keys", "customProviders", "ovh", "kilo", "strict", "sources", "sourceData", "uiLanguage"].some(k => changes[k])) buildMenu();
+  if (["defaultModel", "models", "keys", "customProviders", "on", "meta", "strict", "sources", "sourceData", "uiLanguage"].some(k => changes[k])) buildMenu();
   if (changes.quick) syncQuick();
 });
 
@@ -202,7 +186,7 @@ async function modelMenu() {
   const option = (p, m) => {
     const ref = refOf(p.id, m.id);
     seen.add(ref);
-    return { ref, label: mayTrain(p, m) ? `${m.name} (${t("trains")})` : m.name };
+    return { ref, label: mayTrain(p, m, s) ? `${m.name} (${t("trains")})` : m.name };
   };
   const ready = allProviders(s).filter(p => isReady(p, s)).map(p => ({ p, models: modelsOf(p.id, s) }));
   const top = [];
@@ -294,10 +278,11 @@ async function freshSettings() {
     const job = refreshModels(p, s).catch(() => {});
     if (!modelsOf(p.id, s).length) jobs.push(job);
   }
-  const oldest = Math.min(...s.sources.filter(x => x.on).map(x => s.sourceData[x.url]?.at ?? 0));
-  if (Date.now() - oldest > DAY && oldest !== Infinity && again("sources")) {
-    const job = loadSources(s).then(sourceData => saveSettings({ sourceData })).catch(() => {});
-    if (!oldest) jobs.push(job);
+  // Zuerst lists.json und die Listen, denn dort stehen auch Sperren. Darauf wird höchstens acht Sekunden gewartet.
+  const empty = !Object.keys(s.sourceData).length;
+  if ((s.autoLists || empty) && Date.now() - (s.meta?.at ?? 0) > DAY && again("lists")) {
+    const job = refreshLists(s).then(saveSettings).catch(() => {});
+    jobs.push(empty ? job : Promise.race([job, new Promise(done => setTimeout(done, 8000))]));
   }
   await Promise.all(jobs);
   return loadSettings();

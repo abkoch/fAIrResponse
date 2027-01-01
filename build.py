@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
-VERSION = "1.0.1"  # vor jeder Veröffentlichung erhöhen
+VERSION = "1.0.2"  # vor jeder Veröffentlichung erhöhen
 
 # ---------- Angaben aus config.json prüfen und als Platzhalter {{…}} bereitstellen ----------
 def stop(text):
@@ -36,9 +36,44 @@ for key, url in (("sponsorenlink", donate), ("quellcode", source), ("chromeStore
     if url and not re.fullmatch(r"https://[^\s\"'<>\\{}]+", url):
         stop(f"{key} muss mit https:// beginnen oder leer sein.")
 
+# ---------- data/lists.json prüfen: Sie ist für alle Versionen ab 1.0.2 sofort nach dem Push gültig ----------
+def bad(text):
+    sys.exit(f"Fehler in data/lists.json: {text}")
+
+try:
+    lists = json.loads((ROOT / "data/lists.json").read_text("utf-8"))
+except json.JSONDecodeError as e:
+    bad(f"Zeile {e.lineno} ist kein gültiges JSON (Komma oder Anführungszeichen?).")
+HOST = re.compile(r"([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}")
+is_url = lambda v: isinstance(v, str) and bool(re.fullmatch(r"https://[^\s\"'<>\\]+", v))
+if not isinstance(lists, dict) or lists.get("format") != 1:
+    bad('"format" muss 1 bleiben.')
+if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(lists.get("updated"))):
+    bad('"updated" braucht ein Datum wie 2027-01-31.')
+if not isinstance(lists.get("lists"), list) or not lists["lists"] or not all(map(is_url, lists["lists"])):
+    bad('"lists" braucht mindestens eine Adresse, alle mit https://.')
+for host, rule in lists.get("providerRules", {}).items():
+    if not HOST.fullmatch(host):
+        bad(f'"providerRules": {host} ist kein Servername (ohne https:// und ohne Pfad).')
+    for key, kind in {"default": bool, "training": bool, "retention": bool, "name": str}.items():
+        if key in rule and not isinstance(rule[key], kind):
+            bad(f'{host}: "{key}" hat den falschen Typ.')
+    for key in ("about", "terms"):
+        if key in rule and not is_url(rule[key]):
+            bad(f'{host}: "{key}" muss mit https:// beginnen.')
+    if rule.get("default") and not (rule.get("name") and rule.get("terms")):
+        bad(f'{host}: Wer "default" ist, braucht auch "name" und "terms".')
+for b in lists.get("blocked", []):
+    match = b if isinstance(b, str) else b.get("match") if isinstance(b, dict) else None
+    if not isinstance(match, str) or not (HOST.fullmatch(match) or is_url(match)):
+        bad(f'"blocked": {b} ist weder Servername noch https-Adresse.')
+DEFAULT_HOSTS = [h for h, r in lists.get("providerRules", {}).items() if r.get("default")]
+github = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+)", source)
+LISTS_URL = f"https://raw.githubusercontent.com/{github[1]}/main/data/lists.json" if github else ""
+
 SLUG = re.sub(r"[^a-z0-9]+", "-", NAME.lower()).strip("-") or "erweiterung"
 VALUES = {
-    "name": NAME, "slug": SLUG, "firefoxId": FIREFOX_ID, "donate": donate, "source": source,
+    "name": NAME, "listsUrl": LISTS_URL, "listsJson": json.dumps(lists, ensure_ascii=False), "slug": SLUG, "firefoxId": FIREFOX_ID, "donate": donate, "source": source,
     "nameHtml": NAME.replace("AI", "<span>AI</span>", 1),
     "holder": author["name"] or author["email"],
     "holderHtml": H.escape(author["name"] or author["email"]),
@@ -76,7 +111,8 @@ base = {
                "default_icon": {"16": "icons/16.png", "32": "icons/32.png"}},
     "options_ui": {"page": "options.html", "open_in_tab": True},
     "permissions": ["activeTab", "contextMenus", "scripting", "storage"],
-    "host_permissions": ["https://raw.githubusercontent.com/*", "https://oai.endpoints.kepler.ai.cloud.ovh.net/*", "https://ai-gateway.kilo.ai/*", "https://openrouter.ai/*", "https://api.groq.com/*"],
+    # Listen, die Anbieter mit "default" in data/lists.json und OpenRouter. Alle anderen Adressen gibt der Nutzer beim Einrichten frei.
+    "host_permissions": ["https://raw.githubusercontent.com/*", *[f"https://{h}/*" for h in DEFAULT_HOSTS], "https://openrouter.ai/*"],
     "optional_host_permissions": ["https://*/*", "http://*/*"],
     "commands": {"_execute_action": {"suggested_key": {"default": "Alt+Shift+C"}},
                  "pick": {"suggested_key": {"default": "Alt+Shift+A"}, "description": "__MSG_pick__"}},
