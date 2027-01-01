@@ -41,7 +41,7 @@ jobs:
           NEU_QUELLCODE: ${{ inputs.quellcode }}
         run: python3 .github/scripts/angaben_setzen.py
       - name: Alles neu bauen
-        run: python3 build.py
+        run: bash bauen.sh
       - name: Änderungen übernehmen
         run: bash .github/scripts/uebernehmen.sh "Name und Angaben geändert"
       - uses: actions/upload-artifact@v7

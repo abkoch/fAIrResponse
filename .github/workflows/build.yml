@@ -1,9 +1,12 @@
-name: Bauen
+name: ZIP-Pakete bauen
+run-name: ZIP-Pakete bauen
 
+# Übersetzt den Quelltext bei jeder Änderung in die Pakete für Chrome, Firefox und Safari.
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -16,12 +19,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: python3 build.py
+      - name: Bauen und prüfen
+        run: bash bauen.sh --pruefen
       - name: Erzeugte Dateien übernehmen
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: bash .github/scripts/uebernehmen.sh "Erzeugte Dateien aktualisiert"
+      - name: Name der Pakete ermitteln
+        id: paket
+        run: echo "name=$(basename dist/*-chrome.zip -chrome.zip)" >> "$GITHUB_OUTPUT"
+      # GitHub packt jeden Ordner beim Herunterladen selbst als ZIP. So lässt sich der Download
+      # direkt bei Chrome oder Mozilla hochladen.
       - uses: actions/upload-artifact@v7
         with:
-          name: pakete
-          path: dist/*.zip
+          name: ${{ steps.paket.outputs.name }}-chrome
+          path: dist/chrome
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.paket.outputs.name }}-firefox
+          path: dist/firefox
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.paket.outputs.name }}-safari
+          path: dist/safari
           if-no-files-found: error

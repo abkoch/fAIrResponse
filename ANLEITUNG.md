@@ -98,7 +98,7 @@ Name, Firefox-Kennung, Autor, Sponsorenlink, Adresse des Quellcodes und die Stor
 
 **Auf GitHub:** Im Reiter **Actions** gibt es vier Abläufe:
 - **Name und Angaben ändern:** ein Formular für `config.json`. Geändert werden nur diese Datei und die daraus erzeugten Texte (README, Anleitung, Lizenzhinweis, Datenschutzseite), nicht der Quelltext in `src/`. Dort stehen Platzhalter, die erst beim Bauen gefüllt werden. Den Namen des Repositorys änderst du getrennt unter **Settings > General** und trägst die neue Adresse danach als `quellcode` ein.
-- **Version veröffentlichen:** legt ein Release mit den Paketen an. Für jede weitere Veröffentlichung vorher `VERSION` in `build.py` erhöhen.
+- **Version veröffentlichen:** legt ein Release mit den Paketen an. Für jede weitere Veröffentlichung vorher `VERSION` in `build.py` erhöhen und in `CHANGES.md` einen Abschnitt `## Versionsnummer` ergänzen. Er wird zum Text des Releases.
 - **Datenschutzseite veröffentlichen:** stellt `docs/` ins Netz, sobald unter **Settings > Pages** als Source **GitHub Actions** gewählt ist. Läuft danach von selbst.
 - **ZIP-Pakete bauen:** läuft bei jeder Änderung von selbst und legt die Pakete für Chrome, Firefox und Safari unten auf der Seite des Laufs unter „Artifacts“ ab. Es genügt also auch, `config.json` direkt auf GitHub zu bearbeiten.
 

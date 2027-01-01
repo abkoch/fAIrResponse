@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: python3 build.py
+      - run: bash bauen.sh
       - name: Release anlegen
         env:
           GH_TOKEN: ${{ github.token }}
@@ -23,4 +23,10 @@ jobs:
             echo "::error::Version $version gibt es schon. Zuerst VERSION in build.py erhöhen."
             exit 1
           fi
-          gh release create "v$version" dist/*.zip --target "$GITHUB_SHA" --title "$name $version" --generate-notes
+          # Text des Releases: der Abschnitt dieser Version aus CHANGES.md
+          awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGES.md > hinweise.md
+          if ! grep -q '[^[:space:]]' hinweise.md; then
+            echo "::error::In CHANGES.md fehlt der Abschnitt ## $version."
+            exit 1
+          fi
+          gh release create "v$version" dist/*.zip --target "$GITHUB_SHA" --title "$name $version" --notes-file hinweise.md

@@ -4,7 +4,7 @@ run-name: Datenschutzseite veröffentlichen
 # Änderungen, die ein Workflow einträgt, lösen GitHub Pages nicht von selbst aus. Deshalb dieser Ablauf.
 on:
   workflow_run:
-    workflows: ["Bauen", "Name und Angaben ändern"]
+    workflows: ["ZIP-Pakete bauen", "Name und Angaben ändern"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
