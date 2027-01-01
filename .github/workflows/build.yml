@@ -1,0 +1,27 @@
+name: Bauen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: schreiben-${{ github.ref }}
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 build.py
+      - name: Erzeugte Dateien übernehmen
+        if: github.event_name == 'push'
+        run: bash .github/scripts/uebernehmen.sh "Erzeugte Dateien aktualisiert"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pakete
+          path: dist/*.zip
+          if-no-files-found: error

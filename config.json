@@ -1,0 +1,11 @@
+{
+  "name": "fAIrResponse",
+  "firefoxKennung": "fairresponse@fair-chat.de",
+  "autor": {
+    "name": "Andreas Koch",
+    "anschrift": "",
+    "email": "info@fair-chat.de"
+  },
+  "sponsorenlink": "https://github.com/sponsors/abkoch",
+  "quellcode": "https://github.com/abkoch/fAIrResponse"
+}

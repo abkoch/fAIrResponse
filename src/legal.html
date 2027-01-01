@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{name}} – Datenschutz und rechtliche Hinweise / Privacy and legal notes</title>
+<link rel="icon" href="icons/48.png">
+<link rel="stylesheet" href="options.css">
+<script type="module" src="legal.js"></script>
+</head>
+<body>
+<main>
+  <header class="top">
+    <img src="icons/128.png" alt="" width="48" height="48">
+    <div class="brand"><h1>{{nameHtml}}</h1><!--nav--><p class="tagline"></p><!--/nav--></div>
+    <nav class="line"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></nav>
+  </header>
+  <div class="sub">
+  <!--nav--><nav id="tabs"></nav><!--/nav-->
+  <section class="legal">
+  <!--nav--><a id="back" class="back" href="options.html#privacy"></a><!--/nav-->
+  <p id="note" class="box" hidden></p>
+  <article lang="de">
+    <h2>Datenschutz und rechtliche Hinweise</h2>
+    <p class="soft">Stand: 31. Dezember 2026, für Version 1.0.0</p>
+
+    <h2>1. Das Wichtigste</h2>
+    <ul>
+      <li>{{name}} ist nur eine technische Brücke zwischen deinem Browser und KI-Diensten. Es betreibt selbst keine KI und keinen Server.</li>
+      <li>{{name}} versucht im Rahmen der technischen Möglichkeiten, dich bei der Wahl eines möglichst datenschutzkonformen KI-Anbieters zu unterstützen, mit dessen Hilfe du Formulierungsvorschläge für Antworten auf Webseiteninhalte erhältst. Da diese Unterstützung automatisiert erfolgt, unterliegt sie Grenzen. Jede Antwort liegt daher vollständig in deiner alleinigen Verantwortung und nicht in der von {{name}} und seinen Autoren.</li>
+      <li>Die Daten zu den integrierten Modellen stammen aus frei zugänglichen Listen unabhängiger Dritter und von den KI-Anbietern selbst. Für eventuelle Fehler in diesen Daten kann keine Haftung übernommen werden (Abschnitt 10). Fehler in den Listen können nur deren Anbieter korrigieren.</li>
+      <li>Der Autor erhält keine Daten: keine Inhalte, keine Schlüssel, keine Statistik, kein Tracking.</li>
+      <li>Künstliche Intelligenz (KI) kann Fehler machen. Prüfe jede Antwort.</li>
+      <li>Weise darauf hin, wenn eine Antwort mithilfe von KI entstanden ist. Das ist fAIr.</li>
+      <li>Beachte die Bedingungen des KI-Anbieters, besonders zur Verwendung deiner Eingaben als Trainingsdaten.</li>
+    </ul>
+
+    <h2>2. Daten in deinem Browser</h2>
+    <p>Einstellungen, Zeitpunkt deiner Zustimmung, Signaturtext, Modell-Listen und API-Schlüssel werden lokal im Browserprofil gespeichert, unverschlüsselt und ohne Synchronisierung durch {{name}}. Gespeichert wird außerdem je Modell, über welchen Server die letzte Antwort kam und wann. Ausgewählte Inhalte und Antworten werden nicht dauerhaft gespeichert. Der Chatverlauf bleibt nur bis zum Beenden des Browsers im Arbeitsspeicher und lässt sich mit „Neuer Chat“ sofort löschen. Alles lässt sich in den Einstellungen löschen, ebenso durch Entfernen der Erweiterung.</p>
+
+    <h2>3. Daten an KI-Anbieter</h2>
+    <p>Erst wenn du eine Antwort anforderst, sendet dein Browser direkt an den gewählten Anbieter:</p>
+    <ul>
+      <li>die von dir ausgewählten Inhalte und den Titel der Webseite,</li>
+      <li>deinen Wunsch, deine Stilvorgaben und bei „Neu“ oder „Kürzer“ die vorige Antwort,</li>
+      <li>im Chat deine Nachrichten und den bisherigen Verlauf dieses Chats,</li>
+      <li>deinen API-Schlüssel, falls der Anbieter einen verlangt.</li>
+    </ul>
+    <p>Die Adresse der Webseite wird nicht gesendet. Technisch bedingt erfährt der Anbieter deine IP-Adresse und Browserkennung. Das gilt auch beim Aktualisieren der Modell-Liste, das bei jedem eingerichteten Anbieter höchstens einmal täglich automatisch geschieht, wenn du {{name}} benutzt. Fällt ein Modell aus, schickt die Automatik dieselbe Anfrage an das nächste Modell der angezeigten Reihenfolge, auch bei einem anderen eingerichteten Anbieter.</p>
+    <p>Bei Ollama mit einem lokalen Modell bleiben die Inhalte auf deinem Gerät.</p>
+
+    <p><strong>Modell-Listen:</strong> Höchstens einmal täglich, wenn du {{name}} benutzt, und beim Aktualisieren lädt dein Browser die eingestellten Listen, voreingestellt von GitHub (GitHub, Inc., USA, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutz</a>). Der jeweilige Betreiber erfährt dabei deine IP-Adresse, aber keine Inhalte. Du kannst die Listen abschalten. Öffnest du die Datenfluss-Ansicht eines Modells, fragt dein Browser bei dessen Anbieter nach den beteiligten Servern. Dabei werden die Modellkennung, deine IP-Adresse und, falls nötig, dein API-Schlüssel übertragen, aber keine Inhalte.</p>
+
+    <h2>4. Anbieter und Trainingsdaten</h2>
+    <p>Für die Verarbeitung beim Anbieter gelten allein dessen Nutzungs- und Datenschutzbedingungen. Der Autor hat darauf keinen Einfluss. Lies sie, bevor du einen Anbieter nutzt. <strong>Viele kostenlose Angebote dürfen Eingaben und Antworten speichern, von Menschen prüfen lassen und zum Training ihrer Modelle verwenden.</strong> Einmal übermittelte Daten lassen sich dann oft nicht zurückholen.</p>
+    <ul>
+      <li>OVHcloud AI Endpoints (OVH SAS, Frankreich): <a href="https://www.ovhcloud.com/en/public-cloud/ai-endpoints/">Produktseite mit Angaben zum Datenschutz</a>. Laut Anbieter Betrieb in der EU, keine Verwendung zum Training und Speicherung nur der für die Abrechnung nötigen Daten.</li>
+      <li>Kilo Gateway (Anaconda, Inc., USA): <a href="https://kilo.ai/terms">Bedingungen</a>, <a href="https://kilo.ai/privacy">Datenschutz</a>. Mindestalter 18 Jahre. Kilo lässt sich weitreichende, unwiderrufliche Rechte an übermittelten Daten einräumen und leitet Anfragen an wechselnde Modellanbieter weiter.</li>
+      <li>OpenRouter: <a href="https://openrouter.ai/terms">Bedingungen</a>, <a href="https://openrouter.ai/privacy">Datenschutz</a>. Leitet Anfragen an wechselnde Modellanbieter weiter.</li>
+      <li>Groq: <a href="https://console.groq.com/docs/legal">Bedingungen</a>, <a href="https://groq.com/privacy-policy">Datenschutz</a>.</li>
+      <li>Selbst hinzugefügte Anbieter und Modelle wählst und prüfst du auf eigene Verantwortung.</li>
+    </ul>
+    <p>Die Automatik nutzt in der Voreinstellung nur Modelle, die laut Anbieter oder Liste auf Training und Speicherung verzichten. Diese Einordnung beruht auf Angaben Dritter, ist nicht geprüft und keine Zusicherung. Ein Proxy wie OpenRouter verbirgt deine IP-Adresse vor dem Modellanbieter, sieht deine Eingaben aber selbst.</p>
+    <p>Viele Anbieter sitzen außerhalb der EU, meist in den USA. Dort kann ein niedrigeres Datenschutzniveau gelten.</p>
+    <p><strong>Keine Verantwortung des Autors für die Datenverarbeitung der KI-Anbieter:</strong> Der Autor stellt nur die technische Brücke bereit. Er ist an der Übertragung nicht beteiligt und hat keinen Zugriff auf die Daten. Er übernimmt deshalb keinerlei Verantwortung, Gewähr oder Haftung dafür, ob und wie ein KI-Anbieter oder dessen Unterauftragnehmer Daten speichert, auswertet, weitergibt, zum Training verwendet, schützt oder löscht. Das gilt ebenso für die Richtigkeit der Angaben der Anbieter, für Änderungen ihrer Bedingungen, für Datenpannen bei ihnen und für Inhalt, Richtigkeit und Verfügbarkeit der Modell-Listen sowie die darauf beruhende Kennzeichnung und Reihenfolge von Modellen. Unberührt bleibt nur die Haftung, die sich gesetzlich nicht ausschließen lässt.</p>
+
+    <h2>5. Daten anderer Menschen</h2>
+    <p>Kommentare, E-Mails und Chats enthalten oft personenbezogene Daten anderer. Ob du sie an einen KI-Anbieter geben darfst, entscheidest und verantwortest du. Übermittle keine Geschäftsgeheimnisse, keine Daten unter Schweigepflicht und keine besonders schützenswerten Daten, etwa zu Gesundheit, Religion oder politischer Meinung. Wer {{name}} beruflich nutzt, muss selbst für Rechtsgrundlage, Information der Betroffenen und nötige Verträge mit dem Anbieter sorgen und die Regeln des Arbeitgebers beachten.</p>
+
+    <h2>6. Berechtigungen</h2>
+    <ul>
+      <li>Aktiver Tab und Skripte: um auf der Seite, auf der du {{name}} aufrufst, Inhalte auszuwählen und die Antwort einzufügen.</li>
+      <li>Kontextmenü und Speicher: für den Rechtsklick und deine Einstellungen.</li>
+      <li>Zugriff auf die Adressen der KI-Anbieter: um Antworten zu holen.</li>
+      <li>Zugriff auf alle Websites, nur wenn du den 1-Klick-Knopf einschaltest: um ihn neben markiertem Text zu zeigen. Gesendet wird erst beim Klick.</li>
+    </ul>
+
+    <h2>7. KI kann Fehler machen</h2>
+    <p>KI-Antworten können falsch, veraltet, unvollständig, beleidigend oder rechtsverletzend sein, auch wenn sie überzeugend klingen. Sie sind keine Rechts-, Steuer-, Finanz- oder medizinische Beratung. Prüfe und ändere jede Antwort, bevor du sie verwendest. {{name}} sendet nie selbst ab.</p>
+
+    <h2>8. Kennzeichnung</h2>
+    <p>Weise darauf hin, wenn eine Antwort mithilfe von KI entstanden ist. Das ist fAIr. Dafür gibt es in den Einstellungen einen Signaturtext. Je nach Einsatz kann ein Hinweis Pflicht sein, etwa nach Artikel 50 der EU-KI-Verordnung, nach den Regeln einer Plattform oder deines Arbeitgebers. Ob das zutrifft, musst du selbst prüfen. Die Signatur allein garantiert nicht, dass alle Pflichten erfüllt sind.</p>
+
+    <h2>9. Verantwortung für Inhalte</h2>
+    <p>Der Autor wählt KI-Antworten nicht aus, sieht sie nicht und macht sie sich nicht zu eigen. Er ist für KI-generierte Inhalte nicht verantwortlich. Verantwortlich ist, wer sie verwendet, versendet oder veröffentlicht. Nicht erlaubt ist die Nutzung für Spam, Täuschung, gefälschte Bewertungen, Belästigung oder andere rechtswidrige Zwecke.</p>
+
+    <h2>10. Haftung</h2>
+    <p>{{name}} wird unentgeltlich, „wie besehen“ und, soweit das Gesetz dies zulässt, ohne Gewährleistung bereitgestellt. Es gibt keine Zusage zu Verfügbarkeit, Fehlerfreiheit, Eignung oder Weiterentwicklung.</p>
+    <p><strong>Die Haftung des Autors ist ausgeschlossen, soweit das Gesetz dies zulässt.</strong> Das gilt für alle Schäden aus der Nutzung oder Nichtverfügbarkeit von {{name}}, insbesondere durch:</p>
+    <ul>
+      <li>den Umgang der KI-Anbieter mit Daten (Abschnitt 4),</li>
+      <li>Inhalte, Fehler oder Rechtsverletzungen in KI-Antworten und deren Verwendung,</li>
+      <li>Fehler in den Modell-Listen, in Angaben der Anbieter und in der Datenfluss-Ansicht,</li>
+      <li>Eingaben, zu denen du nicht berechtigt warst,</li>
+      <li>Ausfall, Sperrung, Änderung oder Kosten von KI-Diensten,</li>
+      <li>Verlust oder Missbrauch von API-Schlüsseln auf deinem Gerät oder beim Anbieter.</li>
+    </ul>
+    <p>Das gilt nicht bei Vorsatz, grober Fahrlässigkeit und Personenschäden.</p>
+
+    <h2>11. Deine Rechte</h2>
+    <p>Da der Autor keine Daten von dir erhält, kann er dazu keine Auskunft geben und nichts löschen. Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Datenübertragbarkeit richtest du an den jeweiligen Anbieter. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Deine Zustimmung in {{name}} kannst du jederzeit widerrufen, indem du in den Einstellungen alle Daten löschst. Schreibst du dem Autor, verarbeitet er deine Angaben nur, um dir zu antworten.</p>
+
+    <h2>12. Lizenz und Unterstützung</h2>
+    <p>{{name}} ist freie Software unter der <a href="license.html">EUPL 1.2</a>, der Open-Source-Lizenz für die Europäische Union. Wer sie weiterverbreitet oder weiterentwickelt, muss den Urheberhinweis erhalten. Name und Logo sind von der Lizenz nicht umfasst. Falls ein Link zum Unterstützen angezeigt wird: Zahlungen sind freiwillig, ohne Gegenleistung und ohne Anspruch auf Funktionen, Support oder Weiterentwicklung. Sie laufen über den verlinkten Dienst nach dessen Bedingungen. Es wird keine Spendenbescheinigung ausgestellt.</p>
+
+    <h2>13. Marken</h2>
+    <p>{{name}} ist ein unabhängiges Projekt. Genannte Produkt- und Firmennamen gehören ihren Inhabern. Es besteht keine Verbindung zu ihnen.</p>
+
+    <h2>14. Autor und Kontakt</h2>
+    <p data-author>{{authorHtml}}</p>{{sourceDe}}
+  </article>
+
+  <article lang="en" hidden>
+    <h2>Privacy and legal notes</h2>
+    <p class="soft">As of 31 December 2026, for version 1.0.0. The German version prevails, unless mandatory consumer law says otherwise.</p>
+
+    <h2>1. Key points</h2>
+    <ul>
+      <li>{{name}} is only a technical bridge between your browser and AI services. It runs no AI and no server of its own.</li>
+      <li>Within the limits of what is technically possible, {{name}} tries to help you choose an AI provider that complies with data protection as far as possible and that gives you suggested wording for replies to web page content. As this help is automated, it has limits. Every reply is therefore entirely your sole responsibility and not that of {{name}} and its authors.</li>
+      <li>The data on the built-in models comes from freely available lists by independent third parties and from the AI providers themselves. No liability can be accepted for any errors in this data (section 10). Only the providers of the lists can correct errors in them.</li>
+      <li>The author receives no data: no content, no keys, no statistics, no tracking.</li>
+      <li>Artificial intelligence (AI) can make mistakes. Check every reply.</li>
+      <li>Disclose when a reply was created with the help of AI. That is fAIr.</li>
+      <li>Observe the AI provider’s terms, especially on using your prompts as training data.</li>
+    </ul>
+
+    <h2>2. Data in your browser</h2>
+    <p>Settings, the time of your consent, signature text, model lists and API keys are stored locally in the browser profile, unencrypted and not synchronised by {{name}}. For each model, {{name}} also stores which server the last reply came through and when. Selected content and replies are not stored permanently. The chat history stays in memory only until you quit the browser, and “New chat” deletes it at once. You can delete everything in the settings or by removing the extension.</p>
+
+    <h2>3. Data sent to AI providers</h2>
+    <p>Only when you request a reply does your browser send the following directly to the chosen provider:</p>
+    <ul>
+      <li>the content you selected and the title of the web page,</li>
+      <li>your wish, your style settings and, for “Rewrite” or “Shorter”, the previous reply,</li>
+      <li>in the chat, your messages and the history of that chat,</li>
+      <li>your API key, if the provider requires one.</li>
+    </ul>
+    <p>The address of the web page is not sent. For technical reasons the provider learns your IP address and browser identifier. This also applies when the model list is refreshed, which happens automatically at most once a day for each provider you have set up while you use {{name}}. If a model fails, automatic mode sends the same request to the next model in the order shown, including to another provider you have set up.</p>
+    <p>With Ollama using a local model, the content stays on your device.</p>
+
+    <p><strong>Model lists:</strong> At most once a day while you use {{name}}, and when you refresh, your browser loads the configured lists, by default from GitHub (GitHub, Inc., USA, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy</a>). The operator learns your IP address but receives no content. You can turn the lists off. When you open the data flow view of a model, your browser asks that model’s provider which servers are involved. This transmits the model identifier, your IP address and, if needed, your API key, but no content.</p>
+
+    <h2>4. Providers and training data</h2>
+    <p>Processing by the provider is governed solely by its own terms and privacy policy. The author has no influence on this. Read them before you use a provider. <strong>Many free services may store prompts and replies, have people review them and use them to train their models.</strong> Data once sent can often not be retrieved.</p>
+    <ul>
+      <li>OVHcloud AI Endpoints (OVH SAS, France): <a href="https://www.ovhcloud.com/en/public-cloud/ai-endpoints/">product page with data protection details</a>. According to the provider: operated in the EU, no use for training, only data needed for billing is kept.</li>
+      <li>Kilo Gateway (Anaconda, Inc., USA): <a href="https://kilo.ai/terms">terms</a>, <a href="https://kilo.ai/privacy">privacy</a>. Minimum age 18. Kilo obtains extensive, irrevocable rights to submitted data and forwards requests to changing model providers.</li>
+      <li>OpenRouter: <a href="https://openrouter.ai/terms">terms</a>, <a href="https://openrouter.ai/privacy">privacy</a>. Forwards requests to changing model providers.</li>
+      <li>Groq: <a href="https://console.groq.com/docs/legal">terms</a>, <a href="https://groq.com/privacy-policy">privacy</a>.</li>
+      <li>You choose and check providers and models you add yourself at your own responsibility.</li>
+    </ul>
+    <p>By default, automatic mode only uses models that, according to the provider or a list, do without training and retention. This classification relies on third-party statements, is unverified and is not a guarantee. A proxy such as OpenRouter hides your IP address from the model provider but sees your prompts itself.</p>
+    <p>Many providers are based outside the EU, mostly in the USA, where the level of data protection may be lower.</p>
+    <p><strong>No responsibility of the author for data processing by AI providers:</strong> The author only provides the technical bridge, takes no part in the transmission and has no access to the data. The author therefore accepts no responsibility, warranty or liability whatsoever for whether and how an AI provider or its subcontractors store, analyse, share, use for training, protect or delete data. The same applies to the accuracy of the providers’ statements, to changes in their terms, to data breaches on their side and to the content, accuracy and availability of the model lists and the labelling and order of models based on them. Only liability that cannot be excluded by law remains unaffected.</p>
+
+    <h2>5. Other people’s data</h2>
+    <p>Comments, emails and chats often contain other people’s personal data. You decide, and are responsible for, whether you may pass it to an AI provider. Do not send trade secrets, data under a duty of confidentiality, or specially protected data such as on health, religion or political opinion. If you use {{name}} professionally, you must ensure a legal basis, information for the people concerned and any necessary contracts with the provider, and follow your employer’s rules.</p>
+
+    <h2>6. Permissions</h2>
+    <ul>
+      <li>Active tab and scripting: to select content and insert the reply on the page where you call {{name}}.</li>
+      <li>Context menu and storage: for the right-click menu and your settings.</li>
+      <li>Access to the AI providers’ addresses: to fetch replies.</li>
+      <li>Access to all websites, only if you turn on the 1-click button: to show it next to highlighted text. Nothing is sent until you click.</li>
+    </ul>
+
+    <h2>7. AI can make mistakes</h2>
+    <p>AI replies can be wrong, outdated, incomplete, offensive or unlawful, even when they sound convincing. They are not legal, tax, financial or medical advice. Check and edit every reply before you use it. {{name}} never sends anything on its own.</p>
+
+    <h2>8. Disclosure</h2>
+    <p>Disclose when a reply was created with the help of AI. That is fAIr. The settings offer a signature text for this. Depending on the use, disclosure may be mandatory, for example under Article 50 of the EU AI Act, the rules of a platform or your employer. You must check this yourself. The signature alone does not guarantee that all duties are met.</p>
+
+    <h2>9. Responsibility for content</h2>
+    <p>The author does not select or see AI replies and does not adopt them as their own. The author is not responsible for AI-generated content. Whoever uses, sends or publishes it is responsible. Use for spam, deception, fake reviews, harassment or other unlawful purposes is not permitted.</p>
+
+    <h2>10. Liability</h2>
+    <p>{{name}} is provided free of charge, “as is” and, as far as the law permits, without warranty. There is no promise of availability, freedom from errors, fitness for a purpose or further development.</p>
+    <p><strong>The author’s liability is excluded as far as the law permits.</strong> This covers all damage from using {{name}} or from its unavailability, in particular due to:</p>
+    <ul>
+      <li>the way AI providers handle data (section 4),</li>
+      <li>content, errors or infringements in AI replies and their use,</li>
+      <li>errors in the model lists, in providers’ statements and in the data flow view,</li>
+      <li>input you were not entitled to submit,</li>
+      <li>failure, blocking, changes or costs of AI services,</li>
+      <li>loss or misuse of API keys on your device or at the provider.</li>
+    </ul>
+    <p>This does not apply to intent, gross negligence or personal injury.</p>
+
+    <h2>11. Your rights</h2>
+    <p>As the author receives no data from you, they cannot provide information about it or delete it. Address requests for access, rectification, erasure, restriction, objection and portability to the respective provider. You may also complain to a data protection authority. You can withdraw your consent in {{name}} at any time by deleting all data in the settings. If you write to the author, your details are processed only to answer you.</p>
+
+    <h2>12. License and support</h2>
+    <p>{{name}} is free software under the <a href="license.html">EUPL 1.2</a>, the European Union Public Licence. Anyone who redistributes or develops it further must keep the copyright notice. The licence does not cover the name and the logo. If a support link is shown: payments are voluntary, with nothing in return and no claim to features, support or further development. They are handled by the linked service under its terms. No donation receipt is issued.</p>
+
+    <h2>13. Trademarks</h2>
+    <p>{{name}} is an independent project. Product and company names mentioned belong to their owners. There is no affiliation with them.</p>
+
+    <h2>14. Author and contact</h2>
+    <p data-author>{{authorHtml}}</p>{{sourceEn}}
+  </article>
+  </section>
+</div>
+</main>
+</body>
+</html>

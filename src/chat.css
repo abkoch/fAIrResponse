@@ -1,0 +1,30 @@
+body.chat{display:flex;flex-direction:column;width:400px;height:560px;background:var(--paper);font-size:15px}
+body.chat.tab{width:auto;max-width:760px;height:100vh;margin:0 auto}
+.chat header{display:flex;align-items:center;gap:4px;padding:10px 10px 6px 14px}
+.chat h1{flex:1;font-size:18px;margin-left:6px}
+.chat .icon{min-height:36px;width:36px;padding:0;border:0;font-size:17px;color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px;border-bottom:1px solid var(--line)}
+.tools button{min-height:32px;padding:0 10px;font-size:13px;white-space:normal}
+#log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--mark);color:var(--on-mark)}
+.msg.assistant{align-self:flex-start;background:var(--field)}
+.msg.error{align-self:stretch;max-width:none;color:var(--bad);border:1px solid var(--line)}
+.meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);margin-top:-4px}
+.meta button{min-height:28px;padding:0 8px;font-size:13px}
+.empty{margin:auto;text-align:center;color:var(--soft);max-width:300px}
+.chat form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 14px 12px;border-top:1px solid var(--line)}
+.chat form textarea{resize:none;max-height:140px}
+.chat form .line{flex-wrap:nowrap}
+.chat form select{flex:1;min-width:0;width:auto}
+.chat #tabs{position:static;display:flex;flex-wrap:wrap;gap:2px;margin:0;padding:6px 10px;border-bottom:1px solid var(--line);-webkit-mask:none;mask:none}
+.chat #tabs[hidden]{display:none}
+.chat #tabs a{flex:none;padding:5px 11px;font-size:14px}
+/* Smartphones und Tablets: Der Browser gibt die Fläche vor, Bedienelemente werden größer. */
+@media (pointer:coarse){
+  body.chat{width:auto;min-width:min(400px,100vw);height:100dvh;min-height:min(520px,100dvh);font-size:16px}
+  .chat .icon{min-height:44px;width:44px;font-size:19px}
+  .tools button,.meta button{min-height:40px;font-size:14px}
+  .chat form{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media (max-height:420px){.chat form small,.empty{display:none}}

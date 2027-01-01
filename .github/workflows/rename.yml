@@ -1,0 +1,51 @@
+name: Name und Angaben ändern
+run-name: Name und Angaben ändern
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Neuer Name der Erweiterung (leer = unverändert)"
+      kennung:
+        description: "Firefox-Kennung, nach der ersten Veröffentlichung nicht mehr ändern (leer = unverändert)"
+      autor:
+        description: "Name des Autors (leer = unverändert, - = löschen)"
+      anschrift:
+        description: "Anschrift, neue Zeile mit \\n (leer = unverändert, - = löschen)"
+      email:
+        description: "Kontakt-E-Mail (leer = unverändert, - = löschen)"
+      sponsor:
+        description: "Sponsorenlink (leer = unverändert, - = löschen)"
+      quellcode:
+        description: "Adresse des Repositorys, nach dem Umbenennen anpassen (leer = unverändert, - = löschen)"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: schreiben-${{ github.ref }}
+
+jobs:
+  aendern:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Angaben eintragen
+        env:
+          NEU_NAME: ${{ inputs.name }}
+          NEU_KENNUNG: ${{ inputs.kennung }}
+          NEU_AUTOR: ${{ inputs.autor }}
+          NEU_ANSCHRIFT: ${{ inputs.anschrift }}
+          NEU_EMAIL: ${{ inputs.email }}
+          NEU_SPONSOR: ${{ inputs.sponsor }}
+          NEU_QUELLCODE: ${{ inputs.quellcode }}
+        run: python3 .github/scripts/angaben_setzen.py
+      - name: Alles neu bauen
+        run: python3 build.py
+      - name: Änderungen übernehmen
+        run: bash .github/scripts/uebernehmen.sh "Name und Angaben geändert"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pakete
+          path: dist/*.zip
+          if-no-files-found: error

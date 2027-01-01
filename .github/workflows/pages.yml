@@ -1,0 +1,48 @@
+name: Datenschutzseite veröffentlichen
+run-name: Datenschutzseite veröffentlichen
+
+# Änderungen, die ein Workflow einträgt, lösen GitHub Pages nicht von selbst aus. Deshalb dieser Ablauf.
+on:
+  workflow_run:
+    workflows: ["Bauen", "Name und Angaben ändern"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  seite:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Ist GitHub Pages eingeschaltet?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            echo "an=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::GitHub Pages ist nicht eingeschaltet (Settings > Pages > Source: GitHub Actions). Übersprungen."
+          fi
+      - uses: actions/checkout@v7
+        if: steps.pages.outputs.an == 'ja'
+        with:
+          ref: main
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.an == 'ja'
+        with:
+          path: docs
+      - uses: actions/deploy-pages@v5
+        id: deploy
+        if: steps.pages.outputs.an == 'ja'

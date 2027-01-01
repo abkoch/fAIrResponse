@@ -1,0 +1,26 @@
+name: Version veröffentlichen
+run-name: Version veröffentlichen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  veroeffentlichen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 build.py
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("dist/chrome/manifest.json"))["version"])')
+          name=$(python3 -c 'import json; print(json.load(open("config.json"))["name"])')
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "::error::Version $version gibt es schon. Zuerst VERSION in build.py erhöhen."
+            exit 1
+          fi
+          gh release create "v$version" dist/*.zip --target "$GITHUB_SHA" --title "$name $version" --generate-notes
